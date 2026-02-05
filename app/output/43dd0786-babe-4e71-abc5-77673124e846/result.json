@@ -1,0 +1,1278 @@
+{
+  "jobId": "43dd0786-babe-4e71-abc5-77673124e846",
+  "geometry": {
+    "length": {
+      "value": 0.0010512804239081906,
+      "uncertainty": 0.00012615365086898287,
+      "confidence": 0.6,
+      "alternateUnits": {
+        "feet": 0.003,
+        "inches": 0.041
+      }
+    },
+    "width": {
+      "value": 0.0015141049258832777,
+      "uncertainty": 0.00018169259110599334,
+      "confidence": 0.6,
+      "alternateUnits": {
+        "feet": 0.005,
+        "inches": 0.06
+      }
+    },
+    "height": {
+      "value": 0.0022482929581757577,
+      "uncertainty": 0.00017986343665406064,
+      "confidence": 0.6,
+      "alternateUnits": {
+        "feet": 0.007,
+        "inches": 0.089
+      }
+    },
+    "floorArea": {
+      "value": 1.5917488683240517e-06,
+      "uncertainty": 1.910098641988862e-07,
+      "confidence": 0.6,
+      "alternateUnits": {
+        "square_feet": 0.0
+      }
+    },
+    "volume": {
+      "value": 3.5787177718371967e-09,
+      "uncertainty": 4.294461326204636e-10,
+      "confidence": 0.6,
+      "alternateUnits": {
+        "cubic_feet": 0.0
+      }
+    },
+    "walls": [
+      {
+        "id": "d23458c9-10c8-43e8-a2a1-74d610730735",
+        "type": "back",
+        "planeEquation": [
+          0.10269526455728728,
+          1.0,
+          -0.3241833801426247,
+          0.05200897798608882
+        ],
+        "corners": [
+          {
+            "x": -0.0006195104670691409,
+            "y": -0.00013997872107447722,
+            "z": 6.710610175588978e-05
+          },
+          {
+            "x": 0.0007598565469322029,
+            "y": -0.00013997872107447722,
+            "z": 6.710610175588978e-05
+          },
+          {
+            "x": 0.0007598565469322029,
+            "y": 0.0006260074736186359,
+            "z": 0.0022495464265966116
+          },
+          {
+            "x": -0.0006195104670691409,
+            "y": 0.0006260074736186359,
+            "z": 0.0022495464265966116
+          }
+        ],
+        "features": [],
+        "confidence": 0.7
+      },
+      {
+        "id": "71fc5138-53be-4798-ab0c-2762f4c20665",
+        "type": "front",
+        "planeEquation": [
+          -0.08398268635956249,
+          1.0,
+          -0.38607034700208187,
+          0.13406499507660213
+        ],
+        "corners": [
+          {
+            "x": -0.0007285293689958526,
+            "y": -0.00018334263714463745,
+            "z": 0.00035253257178895567
+          },
+          {
+            "x": 0.0006301100408698734,
+            "y": -0.00018334263714463745,
+            "z": 0.00035253257178895567
+          },
+          {
+            "x": 0.0006301100408698734,
+            "y": 0.0006383527319315753,
+            "z": 0.0021540572890411777
+          },
+          {
+            "x": -0.0007285293689958526,
+            "y": 0.0006383527319315753,
+            "z": 0.0021540572890411777
+          }
+        ],
+        "features": [],
+        "confidence": 0.7
+      },
+      {
+        "id": "3b5c0c6d-fa99-4880-ba84-726f9e373394",
+        "type": "left",
+        "planeEquation": [
+          0.11983275109599542,
+          1.0,
+          0.2570593179367674,
+          -0.005489184543224099
+        ],
+        "corners": [
+          {
+            "x": -0.0004631038114970402,
+            "y": -0.00027850608978239135,
+            "z": 1.2534684208539394e-06
+          },
+          {
+            "x": 0.0003724653678526412,
+            "y": -0.00027850608978239135,
+            "z": 1.2534684208539394e-06
+          },
+          {
+            "x": 0.0003724653678526412,
+            "y": 3.1908643887119465e-05,
+            "z": 0.0011114491475928965
+          },
+          {
+            "x": -0.0004631038114970402,
+            "y": 3.1908643887119465e-05,
+            "z": 0.0011114491475928965
+          }
+        ],
+        "features": [],
+        "confidence": 0.7
+      },
+      {
+        "id": "f2a9d8bd-782a-4b28-b3dc-289be0cd281a",
+        "type": "right",
+        "planeEquation": [
+          1.0,
+          0.12024756097006209,
+          -0.11875000815605571,
+          -0.08742590881522455
+        ],
+        "corners": [
+          {
+            "x": 9.107653395286081e-05,
+            "y": -0.00020297901458716657,
+            "z": 0.0002639830517884227
+          },
+          {
+            "x": 0.0005024052206458047,
+            "y": -0.00020297901458716657,
+            "z": 0.0002639830517884227
+          },
+          {
+            "x": 0.0005024052206458047,
+            "y": 0.0005161370114860493,
+            "z": 0.002235112022082418
+          },
+          {
+            "x": 9.107653395286081e-05,
+            "y": 0.0005161370114860493,
+            "z": 0.002235112022082418
+          }
+        ],
+        "features": [],
+        "confidence": 0.7
+      }
+    ]
+  },
+  "objects": [
+    {
+      "id": "c6fe444d-ace0-4143-8d32-6696c83c80e9",
+      "type": "dining table",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0008348183406726884,
+          "y": 0.0008930999928832839,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 1183.2396240234375,
+          "y": 656.2691040039062,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.9340585470199585,
+      "attributes": {}
+    },
+    {
+      "id": "1273fd53-e155-41e8-a656-c350b150e3db",
+      "type": "dining table",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0008348183406726884,
+          "y": 0.0008930999928832839,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 750.104736328125,
+          "y": 386.72216796875,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.8533925414085388,
+      "attributes": {}
+    },
+    {
+      "id": "4ce34a79-9375-493b-8b27-49a3d89ee95f",
+      "type": "dining table",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0008348183406726884,
+          "y": 0.0008930999928832839,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 1154.0485534667969,
+          "y": 679.0290222167969,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.587080255150795,
+      "attributes": {}
+    },
+    {
+      "id": "93991b66-bdc6-4481-b305-809047383322",
+      "type": "chair",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0009248393247447454,
+          "y": 0.0006600895501850784,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 219.87939453125,
+          "y": 180.50335693359375,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.8951651453971863,
+      "attributes": {}
+    },
+    {
+      "id": "16421442-cb21-4a69-a6ed-9eec05b5dd87",
+      "type": "chair",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0009248393247447454,
+          "y": 0.0006600895501850784,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 146.3302001953125,
+          "y": 110.61865234375,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.8936454653739929,
+      "attributes": {}
+    },
+    {
+      "id": "aa4f14d8-6549-4322-95ad-da37794adca0",
+      "type": "chair",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0009248393247447454,
+          "y": 0.0006600895501850784,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 162.3509521484375,
+          "y": 146.81912231445312,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.8901414275169373,
+      "attributes": {}
+    },
+    {
+      "id": "18d7deca-5497-42e4-b541-b57c43d77f97",
+      "type": "chair",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0009248393247447454,
+          "y": 0.0006600895501850784,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 85.748779296875,
+          "y": 123.51556396484375,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.8896538019180298,
+      "attributes": {}
+    },
+    {
+      "id": "f7ffea9d-9dcb-4d0e-81b2-10a5497ca6d4",
+      "type": "chair",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0009248393247447454,
+          "y": 0.0006600895501850784,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 183.38223266601562,
+          "y": 146.96160888671875,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.8882932662963867,
+      "attributes": {}
+    },
+    {
+      "id": "6f24cc41-da54-4650-84bd-37b9d7df985f",
+      "type": "chair",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0009248393247447454,
+          "y": 0.0006600895501850784,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 478.2433166503906,
+          "y": 531.2484741210938,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.6645835340023041,
+      "attributes": {}
+    },
+    {
+      "id": "2afe58be-f35b-4373-9106-0670880f8fd3",
+      "type": "chair",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0009248393247447454,
+          "y": 0.0006600895501850784,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 248.1314697265625,
+          "y": 178.410400390625,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.8700631856918335,
+      "attributes": {}
+    },
+    {
+      "id": "dbde0c2f-924a-40cd-b54c-b8b9a0335951",
+      "type": "chair",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0009248393247447454,
+          "y": 0.0006600895501850784,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 280.5197448730469,
+          "y": 472.05615234375,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.8672469854354858,
+      "attributes": {}
+    },
+    {
+      "id": "239d442b-9c2d-4662-b1ed-74dd9e23988c",
+      "type": "chair",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0009248393247447454,
+          "y": 0.0006600895501850784,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 151.94390869140625,
+          "y": 104.23455810546875,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.8195404410362244,
+      "attributes": {}
+    },
+    {
+      "id": "cfe1a8e2-3a53-4e94-ad21-fe7b66030d6b",
+      "type": "chair",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0009248393247447454,
+          "y": 0.0006600895501850784,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 211.7255859375,
+          "y": 366.9354248046875,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.8124404549598694,
+      "attributes": {}
+    },
+    {
+      "id": "5dcaa97d-8959-4595-a605-56e4726cdbf5",
+      "type": "chair",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0009248393247447454,
+          "y": 0.0006600895501850784,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 208.9471435546875,
+          "y": 324.83514404296875,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.778170645236969,
+      "attributes": {}
+    },
+    {
+      "id": "a74be3b6-1131-4515-8ee1-f59f160cd191",
+      "type": "chair",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0009248393247447454,
+          "y": 0.0006600895501850784,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 155.84033203125,
+          "y": 429.21142578125,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.777226984500885,
+      "attributes": {}
+    },
+    {
+      "id": "fb529690-9ae5-404e-a7ca-cb8fabcf2f76",
+      "type": "chair",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0009248393247447454,
+          "y": 0.0006600895501850784,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 297.59307861328125,
+          "y": 526.31494140625,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.754787266254425,
+      "attributes": {}
+    },
+    {
+      "id": "cb642b12-4029-41fe-8059-154443a733a3",
+      "type": "chair",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0009248393247447454,
+          "y": 0.0006600895501850784,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 332.050537109375,
+          "y": 309.7301025390625,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.7490626573562622,
+      "attributes": {}
+    },
+    {
+      "id": "819fc55a-f6d2-4dea-9415-153a76a82a44",
+      "type": "chair",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0009248393247447454,
+          "y": 0.0006600895501850784,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 191.6973876953125,
+          "y": 101.85055541992188,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.6699226498603821,
+      "attributes": {}
+    },
+    {
+      "id": "3c8d771c-5a31-420a-920d-dd7a0c5a308a",
+      "type": "chair",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0009248393247447454,
+          "y": 0.0006600895501850784,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 222.1507568359375,
+          "y": 329.81671142578125,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.6569443941116333,
+      "attributes": {}
+    },
+    {
+      "id": "95db0910-3c84-4075-90bb-d8222e3c5e70",
+      "type": "chair",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0009248393247447454,
+          "y": 0.0006600895501850784,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 649.80126953125,
+          "y": 420.52362060546875,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.5849775075912476,
+      "attributes": {}
+    },
+    {
+      "id": "8367c594-0560-485f-bd1b-f03024c592c9",
+      "type": "chair",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0009248393247447454,
+          "y": 0.0006600895501850784,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 163.1788330078125,
+          "y": 72.9022216796875,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.5506899952888489,
+      "attributes": {}
+    },
+    {
+      "id": "8d639a39-eb0b-43f8-ab7a-840773cece83",
+      "type": "chair",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0009248393247447454,
+          "y": 0.0006600895501850784,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 245.8854522705078,
+          "y": 178.93896484375,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.4715462028980255,
+      "attributes": {}
+    },
+    {
+      "id": "baf1a720-4ebf-42ee-9027-0f366b1261e4",
+      "type": "bottle",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0008365445502833693,
+          "y": 0.0005270231473397533,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 31.6031494140625,
+          "y": 69.7486572265625,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.6814831495285034,
+      "attributes": {}
+    },
+    {
+      "id": "b471cc17-cf80-4e73-8bcc-63c1d97f0eba",
+      "type": "bottle",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0008365445502833693,
+          "y": 0.0005270231473397533,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 27.23455810546875,
+          "y": 72.9757080078125,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.638475239276886,
+      "attributes": {}
+    },
+    {
+      "id": "3ea3a236-674f-46ce-85de-6f6a7755f61f",
+      "type": "tv",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0007835622755585778,
+          "y": 0.0003224724656607542,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 379.31640625,
+          "y": 247.4191436767578,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.6655097007751465,
+      "attributes": {}
+    },
+    {
+      "id": "a9eab54a-0d00-4f1e-bd51-c802616b7177",
+      "type": "tv",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0007835622755585778,
+          "y": 0.0003224724656607542,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 529.9852294921875,
+          "y": 321.1785888671875,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.6353549957275391,
+      "attributes": {}
+    },
+    {
+      "id": "c90071ba-2eaf-4641-9351-4a61b28b0a64",
+      "type": "tv",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0007835622755585778,
+          "y": 0.0003224724656607542,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 355.66845703125,
+          "y": 251.042236328125,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.6148595809936523,
+      "attributes": {}
+    },
+    {
+      "id": "b2387b18-0e96-4cff-9c14-2f81b48bf65e",
+      "type": "person",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0012768388010996584,
+          "y": 0.00035967733090973893,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 86.592529296875,
+          "y": 121.519775390625,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.7532799243927002,
+      "attributes": {}
+    },
+    {
+      "id": "a25e2889-5e7a-417c-8450-fbf28dcb77c7",
+      "type": "person",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0012768388010996584,
+          "y": 0.00035967733090973893,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 57.8126220703125,
+          "y": 91.08804321289062,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.5484726428985596,
+      "attributes": {}
+    },
+    {
+      "id": "2092701a-4b7b-4bc3-89aa-017538d18100",
+      "type": "person",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0012768388010996584,
+          "y": 0.00035967733090973893,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 78.6357421875,
+          "y": 107.30099487304688,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.37927624583244324,
+      "attributes": {}
+    },
+    {
+      "id": "0a171ce1-ce59-472f-8e64-1e2cd1c7fcfc",
+      "type": "person",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0012768388010996584,
+          "y": 0.00035967733090973893,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 57.02020263671875,
+          "y": 101.14605712890625,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.3396104872226715,
+      "attributes": {}
+    },
+    {
+      "id": "1796cb59-93fe-4f60-bff4-3b847a1f1f43",
+      "type": "person",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0012768388010996584,
+          "y": 0.00035967733090973893,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 89.27374267578125,
+          "y": 120.07781982421875,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.31928542256355286,
+      "attributes": {}
+    },
+    {
+      "id": "a9d8810d-e584-42d9-add9-43bfbb1ca381",
+      "type": "cell phone",
+      "subtype": null,
+      "boundingBox": {
+        "center": {
+          "x": 0.0007316478595897135,
+          "y": 0.0006011128248703069,
+          "z": 0.0
+        },
+        "dimensions": {
+          "x": 69.52880859375,
+          "y": 77.695556640625,
+          "z": 0.5
+        },
+        "rotation": 0.0
+      },
+      "confidence": 0.5864534378051758,
+      "attributes": {}
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "5dcbdc09-9bd2-4017-b466-4c382cc93c4c",
+      "type": "table",
+      "objectId": null,
+      "position": {
+        "x": 1058.613037109375,
+        "y": 917.498291015625,
+        "z": 0.75
+      },
+      "dimensions": {
+        "x": 1183.2396240234375,
+        "y": 656.2691040039062,
+        "z": 0.05
+      },
+      "normal": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 1.0
+      },
+      "isHorizontal": true,
+      "loadCapacity": null,
+      "confidence": 0.9340585470199585
+    },
+    {
+      "id": "298908f7-1e24-4587-91af-b0b8351409ec",
+      "type": "table",
+      "objectId": null,
+      "position": {
+        "x": 879.3004150390625,
+        "y": 1052.41015625,
+        "z": 0.75
+      },
+      "dimensions": {
+        "x": 750.104736328125,
+        "y": 386.72216796875,
+        "z": 0.05
+      },
+      "normal": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 1.0
+      },
+      "isHorizontal": true,
+      "loadCapacity": null,
+      "confidence": 0.8533925414085388
+    },
+    {
+      "id": "6717f112-511e-4996-939f-af6568c9e99d",
+      "type": "table",
+      "objectId": null,
+      "position": {
+        "x": 692.6837310791016,
+        "y": 857.6239776611328,
+        "z": 0.75
+      },
+      "dimensions": {
+        "x": 1154.0485534667969,
+        "y": 679.0290222167969,
+        "z": 0.05
+      },
+      "normal": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 1.0
+      },
+      "isHorizontal": true,
+      "loadCapacity": null,
+      "confidence": 0.587080255150795
+    }
+  ],
+  "spatialRelationships": [
+    {
+      "objectId": "obj_3",
+      "relatedObjectId": "obj_0",
+      "relationship": "adjacent_to",
+      "distance": 0.00024979520407669015
+    },
+    {
+      "objectId": "obj_4",
+      "relatedObjectId": "obj_0",
+      "relationship": "adjacent_to",
+      "distance": 0.00029004110357294877
+    },
+    {
+      "objectId": "obj_5",
+      "relatedObjectId": "obj_0",
+      "relationship": "adjacent_to",
+      "distance": 0.0004828009852931183
+    },
+    {
+      "objectId": "obj_6",
+      "relatedObjectId": "obj_0",
+      "relationship": "adjacent_to",
+      "distance": 0.0004334795173102901
+    },
+    {
+      "objectId": "obj_7",
+      "relatedObjectId": "obj_0",
+      "relationship": "adjacent_to",
+      "distance": 0.0004777296563120171
+    },
+    {
+      "objectId": "obj_8",
+      "relatedObjectId": "obj_0",
+      "relationship": "adjacent_to",
+      "distance": 6.40709659467276e-05
+    },
+    {
+      "objectId": "obj_9",
+      "relatedObjectId": "obj_0",
+      "relationship": "adjacent_to",
+      "distance": 0.0005603096225207108
+    },
+    {
+      "objectId": "obj_10",
+      "relatedObjectId": "obj_0",
+      "relationship": "adjacent_to",
+      "distance": 0.0005002959268563488
+    },
+    {
+      "objectId": "obj_11",
+      "relatedObjectId": "obj_0",
+      "relationship": "adjacent_to",
+      "distance": 0.00016213254024221132
+    },
+    {
+      "objectId": "obj_12",
+      "relatedObjectId": "obj_0",
+      "relationship": "adjacent_to",
+      "distance": 0.00044724706067062934
+    },
+    {
+      "objectId": "obj_13",
+      "relatedObjectId": "obj_0",
+      "relationship": "adjacent_to",
+      "distance": 0.00016925260368658106
+    },
+    {
+      "objectId": "obj_14",
+      "relatedObjectId": "obj_0",
+      "relationship": "adjacent_to",
+      "distance": 0.00020079023700930872
+    },
+    {
+      "objectId": "obj_15",
+      "relatedObjectId": "obj_0",
+      "relationship": "adjacent_to",
+      "distance": 0.00031978595652051796
+    },
+    {
+      "objectId": "obj_16",
+      "relatedObjectId": "obj_0",
+      "relationship": "adjacent_to",
+      "distance": 0.00038398324349151706
+    },
+    {
+      "objectId": "obj_17",
+      "relatedObjectId": "obj_0",
+      "relationship": "adjacent_to",
+      "distance": 0.0004257713774225502
+    },
+    {
+      "objectId": "obj_18",
+      "relatedObjectId": "obj_0",
+      "relationship": "adjacent_to",
+      "distance": 0.00022666098265654332
+    },
+    {
+      "objectId": "obj_19",
+      "relatedObjectId": "obj_0",
+      "relationship": "adjacent_to",
+      "distance": 0.000565977246511554
+    },
+    {
+      "objectId": "obj_20",
+      "relatedObjectId": "obj_0",
+      "relationship": "adjacent_to",
+      "distance": 0.000437402580392846
+    },
+    {
+      "objectId": "obj_21",
+      "relatedObjectId": "obj_0",
+      "relationship": "adjacent_to",
+      "distance": 0.0006628040536796249
+    },
+    {
+      "objectId": "obj_3",
+      "relatedObjectId": "obj_1",
+      "relationship": "adjacent_to",
+      "distance": 0.00043162239225683167
+    },
+    {
+      "objectId": "obj_4",
+      "relatedObjectId": "obj_1",
+      "relationship": "adjacent_to",
+      "distance": 0.0004233648872573451
+    },
+    {
+      "objectId": "obj_5",
+      "relatedObjectId": "obj_1",
+      "relationship": "adjacent_to",
+      "distance": 0.0005438312982088634
+    },
+    {
+      "objectId": "obj_6",
+      "relatedObjectId": "obj_1",
+      "relationship": "adjacent_to",
+      "distance": 0.0004918502793753043
+    },
+    {
+      "objectId": "obj_7",
+      "relatedObjectId": "obj_1",
+      "relationship": "adjacent_to",
+      "distance": 0.00047600487935200547
+    },
+    {
+      "objectId": "obj_8",
+      "relatedObjectId": "obj_1",
+      "relationship": "adjacent_to",
+      "distance": 0.0001793817429924244
+    },
+    {
+      "objectId": "obj_9",
+      "relatedObjectId": "obj_1",
+      "relationship": "adjacent_to",
+      "distance": 0.0005463377371840586
+    },
+    {
+      "objectId": "obj_10",
+      "relatedObjectId": "obj_1",
+      "relationship": "adjacent_to",
+      "distance": 0.00040051836173893724
+    },
+    {
+      "objectId": "obj_11",
+      "relatedObjectId": "obj_1",
+      "relationship": "adjacent_to",
+      "distance": 0.00021993484543060218
+    },
+    {
+      "objectId": "obj_12",
+      "relatedObjectId": "obj_1",
+      "relationship": "adjacent_to",
+      "distance": 0.0002920832278710553
+    },
+    {
+      "objectId": "obj_13",
+      "relatedObjectId": "obj_1",
+      "relationship": "adjacent_to",
+      "distance": 0.0002514151534488992
+    },
+    {
+      "objectId": "obj_14",
+      "relatedObjectId": "obj_1",
+      "relationship": "adjacent_to",
+      "distance": 0.00039285766153102265
+    },
+    {
+      "objectId": "obj_15",
+      "relatedObjectId": "obj_1",
+      "relationship": "adjacent_to",
+      "distance": 0.00018524166304876937
+    },
+    {
+      "objectId": "obj_16",
+      "relatedObjectId": "obj_1",
+      "relationship": "adjacent_to",
+      "distance": 0.00048763202638770896
+    },
+    {
+      "objectId": "obj_17",
+      "relatedObjectId": "obj_1",
+      "relationship": "adjacent_to",
+      "distance": 0.000597865035833654
+    },
+    {
+      "objectId": "obj_18",
+      "relatedObjectId": "obj_1",
+      "relationship": "adjacent_to",
+      "distance": 0.00041715613257199225
+    },
+    {
+      "objectId": "obj_19",
+      "relatedObjectId": "obj_1",
+      "relationship": "adjacent_to",
+      "distance": 0.0004128987407795566
+    },
+    {
+      "objectId": "obj_20",
+      "relatedObjectId": "obj_1",
+      "relationship": "adjacent_to",
+      "distance": 0.0004976226306347002
+    },
+    {
+      "objectId": "obj_21",
+      "relatedObjectId": "obj_1",
+      "relationship": "adjacent_to",
+      "distance": 0.0004897268915507612
+    },
+    {
+      "objectId": "obj_3",
+      "relatedObjectId": "obj_2",
+      "relationship": "adjacent_to",
+      "distance": 0.00041696702409445177
+    },
+    {
+      "objectId": "obj_4",
+      "relatedObjectId": "obj_2",
+      "relationship": "adjacent_to",
+      "distance": 0.0003218620235251371
+    },
+    {
+      "objectId": "obj_5",
+      "relatedObjectId": "obj_2",
+      "relationship": "adjacent_to",
+      "distance": 0.00033718112533326615
+    },
+    {
+      "objectId": "obj_6",
+      "relatedObjectId": "obj_2",
+      "relationship": "adjacent_to",
+      "distance": 0.00028857396579340345
+    },
+    {
+      "objectId": "obj_7",
+      "relatedObjectId": "obj_2",
+      "relationship": "adjacent_to",
+      "distance": 0.0002387187118955729
+    },
+    {
+      "objectId": "obj_8",
+      "relatedObjectId": "obj_2",
+      "relationship": "adjacent_to",
+      "distance": 0.00033326486251173966
+    },
+    {
+      "objectId": "obj_9",
+      "relatedObjectId": "obj_2",
+      "relationship": "adjacent_to",
+      "distance": 0.0003063691922703361
+    },
+    {
+      "objectId": "obj_10",
+      "relatedObjectId": "obj_2",
+      "relationship": "adjacent_to",
+      "distance": 0.00020913667482165367
+    },
+    {
+      "objectId": "obj_11",
+      "relatedObjectId": "obj_2",
+      "relationship": "adjacent_to",
+      "distance": 0.00015571626022817416
+    },
+    {
+      "objectId": "obj_12",
+      "relatedObjectId": "obj_2",
+      "relationship": "adjacent_to",
+      "distance": 0.0002235533232295459
+    },
+    {
+      "objectId": "obj_13",
+      "relatedObjectId": "obj_2",
+      "relationship": "adjacent_to",
+      "distance": 0.00044021990091686617
+    },
+    {
+      "objectId": "obj_14",
+      "relatedObjectId": "obj_2",
+      "relationship": "adjacent_to",
+      "distance": 0.0004564812873387146
+    },
+    {
+      "objectId": "obj_15",
+      "relatedObjectId": "obj_2",
+      "relationship": "adjacent_to",
+      "distance": 0.0001237157590987706
+    },
+    {
+      "objectId": "obj_16",
+      "relatedObjectId": "obj_2",
+      "relationship": "adjacent_to",
+      "distance": 0.0006729017439530343
+    },
+    {
+      "objectId": "obj_17",
+      "relatedObjectId": "obj_2",
+      "relationship": "adjacent_to",
+      "distance": 0.0005318462809542144
+    },
+    {
+      "objectId": "obj_18",
+      "relatedObjectId": "obj_2",
+      "relationship": "adjacent_to",
+      "distance": 0.00043655043676725345
+    },
+    {
+      "objectId": "obj_19",
+      "relatedObjectId": "obj_2",
+      "relationship": "adjacent_to",
+      "distance": 0.0003174145555488146
+    },
+    {
+      "objectId": "obj_20",
+      "relatedObjectId": "obj_2",
+      "relationship": "adjacent_to",
+      "distance": 0.000709064585623634
+    },
+    {
+      "objectId": "obj_21",
+      "relatedObjectId": "obj_2",
+      "relationship": "adjacent_to",
+      "distance": 0.0004417033789984739
+    }
+  ],
+  "metadata": {
+    "mode": "fast",
+    "processingTimeSeconds": 6.309752941131592,
+    "inputFramesUsed": 4,
+    "modelsUsed": [
+      "Depth Anything V2",
+      "YOLO-World",
+      "SAM 2",
+      "COLMAP"
+    ],
+    "calibrationMethod": "proportional",
+    "warnings": [
+      "Low scale calibration confidence (0.60). Dimensions may be less accurate."
+    ]
+  }
+}

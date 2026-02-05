@@ -1,0 +1,126 @@
+# Local Development Configuration
+environment: local
+
+# API Settings
+api:
+  host: "0.0.0.0"
+  port: 8000
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://localhost:8000"
+
+# Model Configuration (Optimized for 8GB VRAM)
+models:
+  # Depth Estimation
+  depth:
+    name: "depth-anything/Depth-Anything-V2-Base-hf"
+    precision: "fp16"
+    device: "cuda"
+    batch_size: 1
+    max_resolution: 1920
+
+  # Object Detection
+  detector:
+    name: "yolov8m.pt"
+    precision: "fp16"
+    device: "cuda"
+    confidence_threshold: 0.5
+    iou_threshold: 0.45
+    classes:
+      - "conference table"
+      - "table"
+      - "chair"
+      - "office chair"
+      - "cabinet"
+      - "credenza"
+      - "desk"
+      - "tv"
+      - "monitor"
+      - "display"
+      - "whiteboard"
+      - "projector screen"
+      - "door"
+      - "window"
+      - "ceiling light"
+      - "outlet"
+      - "vent"
+      - "ceiling tile"
+
+  # Segmentation
+  segmentation:
+    name: "facebook/sam2-hiera-small"
+    precision: "fp16"
+    device: "cuda"
+
+  # 3D Reconstruction
+  reconstruction:
+    name: "colmap"
+    method: "colmap"
+    min_num_matches: 15
+    max_reproj_error: 4.0
+
+# Processing Configuration
+processing:
+  # Memory Management
+  max_vram_gb: 6.0
+  max_image_size: 1920
+
+  # Video Processing
+  video:
+    frame_interval: 0.5  # seconds
+    max_frames: 30
+    keyframe_count: 12
+
+  # Image Processing
+  images:
+    min_count: 4
+    max_count: 20
+    quality_threshold: 50  # 0-100
+
+  # Mode Configurations
+  modes:
+    fast:
+      keyframe_count: 6
+      skip_reconstruction: true
+      max_time_seconds: 15
+
+    standard:
+      keyframe_count: 12
+      enable_reconstruction: true
+      max_time_seconds: 60
+
+    high_accuracy:
+      keyframe_count: 20
+      enable_reconstruction: true
+      enable_dense_mvs: true
+      max_time_seconds: 300
+
+# Scale Calibration
+calibration:
+  reference_objects:
+    standard_door:
+      height: 2.032  # meters (80 inches)
+      width: 0.914   # meters (36 inches)
+    ceiling_tile:
+      size: 0.6096   # meters (24 inches)
+
+  confidence_thresholds:
+    qr_code: 0.95
+    standard_object: 0.80
+    proportional: 0.60
+
+# Output Configuration
+output:
+  coordinate_system:
+    origin: "back_left_floor"
+    x_axis: "left_to_right"
+    y_axis: "back_to_front"
+    z_axis: "floor_to_ceiling"
+  units: "meters"
+  precision: 3  # decimal places
+
+# Logging
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/room_surveyor.log"
