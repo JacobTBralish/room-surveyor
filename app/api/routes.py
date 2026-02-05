@@ -157,12 +157,139 @@ async def health_check() -> HealthCheck:
         Health status
     """
     from app import __version__
+    from app.models.model_manager import get_model_manager
 
     gpu_available = torch.cuda.is_available()
+    model_manager = get_model_manager()
+    models_loaded = len(model_manager.models) > 0
 
     return HealthCheck(
         status="healthy",
         version=__version__,
-        models_loaded=False,  # Will be updated when models are loaded
+        models_loaded=models_loaded,
         gpu_available=gpu_available
     )
+
+
+@router.get("/models", response_model=Dict[str, Any])
+async def get_models_status() -> Dict[str, Any]:
+    """
+    Get status of loaded models and GPU memory usage
+
+    Returns:
+        Model status and memory info
+    """
+    from app.models.model_manager import get_model_manager
+
+    model_manager = get_model_manager()
+    memory_info = model_manager.get_memory_info()
+
+    return {
+        "loaded_models": list(model_manager.models.keys()),
+        "memory": {
+            "allocated_gb": round(memory_info["allocated_gb"], 2),
+            "reserved_gb": round(memory_info["reserved_gb"], 2),
+            "total_gb": round(memory_info["total_gb"], 2),
+            "free_gb": round(memory_info["total_gb"] - memory_info["allocated_gb"], 2)
+        },
+        "device": str(model_manager.device)
+    }
+
+
+@router.post("/models/unload", response_model=Dict[str, Any])
+async def unload_models(model_type: str = None) -> Dict[str, Any]:
+    """
+    Unload models from GPU memory
+
+    Args:
+        model_type: Specific model to unload (depth, detector, segmentation, reconstruction)
+                   If not specified, unloads all models
+
+    Returns:
+        Status message and memory info
+    """
+    from app.models.model_manager import get_model_manager
+
+    model_manager = get_model_manager()
+
+    # Get memory before unload
+    memory_before = model_manager.get_memory_info()
+
+    if model_type:
+        if model_type not in model_manager.models:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Model '{model_type}' is not loaded. Loaded models: {list(model_manager.models.keys())}"
+            )
+        model_manager.unload_model(model_type)
+        message = f"Unloaded {model_type} model"
+    else:
+        unloaded = list(model_manager.models.keys())
+        model_manager.unload_all()
+        message = f"Unloaded all models: {unloaded}" if unloaded else "No models were loaded"
+
+    # Get memory after unload
+    memory_after = model_manager.get_memory_info()
+
+    logger.info(message)
+
+    return {
+        "message": message,
+        "memory_freed_gb": round(memory_before["allocated_gb"] - memory_after["allocated_gb"], 2),
+        "memory": {
+            "allocated_gb": round(memory_after["allocated_gb"], 2),
+            "reserved_gb": round(memory_after["reserved_gb"], 2),
+            "total_gb": round(memory_after["total_gb"], 2),
+            "free_gb": round(memory_after["total_gb"] - memory_after["allocated_gb"], 2)
+        },
+        "remaining_models": list(model_manager.models.keys())
+    }
+
+
+@router.post("/models/load", response_model=Dict[str, Any])
+async def load_model(model_type: str) -> Dict[str, Any]:
+    """
+    Load a specific model
+
+    Args:
+        model_type: Model to load (depth, detector, segmentation, reconstruction)
+
+    Returns:
+        Status message and memory info
+    """
+    from app.models.model_manager import get_model_manager
+
+    valid_types = ["depth", "detector", "segmentation", "reconstruction"]
+    if model_type not in valid_types:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid model type '{model_type}'. Valid types: {valid_types}"
+        )
+
+    model_manager = get_model_manager()
+
+    # Get memory before load
+    memory_before = model_manager.get_memory_info()
+
+    try:
+        model_manager.get_model(model_type)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to load {model_type}: {str(e)}")
+
+    # Get memory after load
+    memory_after = model_manager.get_memory_info()
+
+    message = f"Loaded {model_type} model"
+    logger.info(message)
+
+    return {
+        "message": message,
+        "memory_used_gb": round(memory_after["allocated_gb"] - memory_before["allocated_gb"], 2),
+        "memory": {
+            "allocated_gb": round(memory_after["allocated_gb"], 2),
+            "reserved_gb": round(memory_after["reserved_gb"], 2),
+            "total_gb": round(memory_after["total_gb"], 2),
+            "free_gb": round(memory_after["total_gb"] - memory_after["allocated_gb"], 2)
+        },
+        "loaded_models": list(model_manager.models.keys())
+    }
