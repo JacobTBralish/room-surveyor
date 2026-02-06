@@ -12,7 +12,8 @@ logger = get_logger("processing.room_layout")
 def extract_room_layout(
     point_cloud: np.ndarray,
     ransac_threshold: float = 0.05,
-    min_points: int = 100
+    min_points: int = 100,
+    per_frame_extents: List[Dict[str, float]] = None
 ) -> Dict[str, Any]:
     """
     Extract room layout (walls, floor, ceiling) from point cloud
@@ -21,6 +22,7 @@ def extract_room_layout(
         point_cloud: Point cloud array (N, 3)
         ransac_threshold: RANSAC inlier threshold
         min_points: Minimum points for plane
+        per_frame_extents: Per-frame P2/P98 extents from depth backprojection
 
     Returns:
         Room layout information
@@ -54,7 +56,10 @@ def extract_room_layout(
     )
 
     # Estimate room dimensions
-    dimensions = estimate_room_dimensions(point_cloud, floor_plane, ceiling_plane, walls)
+    dimensions = estimate_room_dimensions(
+        point_cloud, floor_plane, ceiling_plane, walls,
+        per_frame_extents=per_frame_extents
+    )
 
     layout = {
         "floor_plane": floor_plane,
@@ -275,7 +280,8 @@ def estimate_room_dimensions(
     point_cloud: np.ndarray,
     floor_plane: List[float],
     ceiling_plane: List[float],
-    walls: List[Dict[str, Any]]
+    walls: List[Dict[str, Any]],
+    per_frame_extents: List[Dict[str, float]] = None
 ) -> Dict[str, float]:
     """
     Estimate room dimensions
@@ -285,6 +291,7 @@ def estimate_room_dimensions(
         floor_plane: Floor plane equation
         ceiling_plane: Ceiling plane equation
         walls: List of wall planes
+        per_frame_extents: Per-frame P2/P98 extents from depth backprojection
 
     Returns:
         Dimensions dictionary
@@ -292,18 +299,45 @@ def estimate_room_dimensions(
     if len(point_cloud) == 0:
         return {"length": 0.0, "width": 0.0, "height": 0.0}
 
-    # Estimate dimensions from point cloud bounds
-    min_coords = point_cloud.min(axis=0)
-    max_coords = point_cloud.max(axis=0)
+    if per_frame_extents and len(per_frame_extents) >= 2:
+        # Use per-frame extents to avoid inflation from combining multiple
+        # frames without camera pose alignment.
+        # Camera coordinates: X=horizontal, Y=vertical(height), Z=depth(forward)
+        med_x = float(np.median([e['x_extent'] for e in per_frame_extents]))
+        med_y = float(np.median([e['y_extent'] for e in per_frame_extents]))
+        med_z = float(np.median([e['z_extent'] for e in per_frame_extents]))
 
-    width = float(max_coords[0] - min_coords[0])
-    length = float(max_coords[1] - min_coords[1])
-    height = float(max_coords[2] - min_coords[2])
+        logger.info(f"Per-frame median extents: X={med_x:.2f}m, Y={med_y:.2f}m, Z={med_z:.2f}m")
+
+        # Y axis is vertical in camera coords → room height
+        height = med_y
+
+        # X and Z are horizontal → room width and length
+        # Assign larger to length, smaller to width
+        horiz = sorted([med_x, med_z])
+        width = horiz[0]
+        length = horiz[1]
+    else:
+        # Fallback: use combined point cloud bounds
+        min_coords = np.percentile(point_cloud, 2, axis=0)
+        max_coords = np.percentile(point_cloud, 98, axis=0)
+
+        width = float(max_coords[0] - min_coords[0])
+        length = float(max_coords[1] - min_coords[1])
+        height = float(max_coords[2] - min_coords[2])
+
+    # Sanity clamp for height with metric depth model
+    if height > 6.0:
+        logger.warning(f"Room height {height:.1f}m exceeds 6m — clamping to 3.0m")
+        height = 3.0
+    elif height < 1.5:
+        logger.warning(f"Room height {height:.1f}m below 1.5m — setting to 2.7m")
+        height = 2.7
 
     return {
-        "width": width,   # X dimension
-        "length": length, # Y dimension
-        "height": height  # Z dimension
+        "width": width,   # smaller horizontal dimension
+        "length": length, # larger horizontal dimension
+        "height": height  # vertical dimension
     }
 
 

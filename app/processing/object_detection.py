@@ -63,9 +63,11 @@ def detect_objects(keyframes: List[KeyFrame], use_segmentation: bool = True) -> 
                 segmentor
             )
 
-        # Add frame index for later reference
+        # Add frame index and image dimensions for later reference
+        img_h, img_w = keyframe.image.shape[:2]
         for det in filtered_detections:
             det['frame_idx'] = i
+            det['image_size'] = (img_w, img_h)
 
         frame_detections.append(filtered_detections)
 

@@ -54,7 +54,7 @@ def generate_output_schema(
     geometry = generate_geometry(layout, calibration)
 
     # Generate objects
-    objects = generate_objects(detections, spatial_analysis)
+    objects = generate_objects(detections, spatial_analysis, layout)
 
     # Generate surfaces
     surfaces = generate_surfaces(spatial_analysis)
@@ -217,20 +217,48 @@ def generate_walls(layout: Dict[str, Any]) -> List[WallInfo]:
     return walls
 
 
+# Known object heights in meters for z-dimension estimation
+_OBJECT_HEIGHT_PRIORS = {
+    'door': 2.03,
+    'dining table': 0.75,
+    'table': 0.75,
+    'desk': 0.75,
+    'chair': 0.85,
+    'office chair': 1.0,
+    'refrigerator': 1.7,
+    'tv': 0.6,
+    'monitor': 0.35,
+    'bed': 0.55,
+    'couch': 0.85,
+    'sofa': 0.85,
+    'bottle': 0.25,
+    'remote': 0.03,
+    'laptop': 0.03,
+    'book': 0.03,
+}
+
+
 def generate_objects(
     detections: List[Dict[str, Any]],
-    spatial_analysis: Dict[str, Any]
+    spatial_analysis: Dict[str, Any],
+    layout: Dict[str, Any]
 ) -> List[DetectedObject]:
-    """Generate detected objects"""
+    """Generate detected objects with metric dimensions"""
     objects = []
     positions = spatial_analysis.get('object_positions', [])
 
+    # Index positions by object_id for O(1) lookup
+    pos_by_id = {p['object_id']: p for p in positions}
+
+    dimensions = layout.get('dimensions', {})
+    room_width = dimensions.get('width', 1.0)
+    room_length = dimensions.get('length', 1.0)
+
     for det in detections:
-        # Find corresponding position
-        pos_data = next(
-            (p for p in positions if p['class'] == det['class']),
-            None
-        )
+        det_id = det.get('id')
+
+        # Match by unique ID, not class name
+        pos_data = pos_by_id.get(det_id) if det_id else None
 
         if pos_data:
             position = pos_data['position']
@@ -238,15 +266,33 @@ def generate_objects(
             # Default position
             position = {'x': 0.0, 'y': 0.0, 'z': 0.0}
 
-        # Create bounding box
-        bbox_size = det.get('bbox_size', [1.0, 1.0])
+        # Prefer 3D dimensions from depth backprojection for width/depth
+        dims_3d = det.get('dimensions_3d')
+        obj_class = det['class'].lower()
+        if dims_3d:
+            width_m = dims_3d['width']
+            depth_m = dims_3d['depth']
+            # Always use known height priors when available — bbox-based
+            # backprojected height includes background and is unreliable
+            # without good segmentation masks
+            height_m = _OBJECT_HEIGHT_PRIORS.get(obj_class, dims_3d['height'])
+        else:
+            # Fallback: convert bbox dimensions from pixels to meters
+            bbox_size = det.get('bbox_size', [1.0, 1.0])
+            img_w, img_h = det.get('image_size', (1920, 1080))
+
+            width_m = (bbox_size[0] / img_w) * room_width
+            depth_m = (bbox_size[1] / img_h) * room_length
+
+            # Use object prior for height, fall back to 0.5m
+            height_m = _OBJECT_HEIGHT_PRIORS.get(obj_class, 0.5)
 
         bbox = BoundingBox3D(
             center=Point3D(x=position['x'], y=position['y'], z=position['z']),
             dimensions=Point3D(
-                x=bbox_size[0],
-                y=bbox_size[1],
-                z=0.5  # Estimate height
+                x=round(width_m, 3),
+                y=round(depth_m, 3),
+                z=round(height_m, 3)
             ),
             rotation=0.0
         )
@@ -316,7 +362,7 @@ def generate_metadata(
 ) -> ProcessingMetadata:
     """Generate processing metadata"""
     models_used = [
-        "Depth Anything V2",
+        "Depth Anything V2 Metric Indoor",
         "YOLO-World",
         "SAM 2"
     ]

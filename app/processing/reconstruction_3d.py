@@ -38,8 +38,8 @@ def reconstruct_3d(
             focal_px = keyframe.focal_length * keyframe.image.shape[1] / 36.0
             focal_lengths.append(focal_px)
         else:
-            # Estimate from image size (approximate 50mm equivalent)
-            focal_px = keyframe.image.shape[1] * 1.4
+            # Estimate from image size (typical smartphone ~70° FOV)
+            focal_px = keyframe.image.shape[1] * 0.7
             focal_lengths.append(focal_px)
 
     # Reconstruct
@@ -49,8 +49,9 @@ def reconstruct_3d(
     # Generate point cloud from depth maps if reconstruction is sparse
     if len(reconstruction.get('points', [])) < 1000:
         logger.info("Reconstruction sparse, augmenting with depth-based point cloud")
-        depth_points = generate_point_cloud_from_depth(keyframes, depth_data)
-        reconstruction['depth_points'] = depth_points
+        depth_result = generate_point_cloud_from_depth(keyframes, depth_data)
+        reconstruction['depth_points'] = depth_result['points']
+        reconstruction['per_frame_extents'] = depth_result['per_frame_extents']
 
     return reconstruction
 
@@ -59,7 +60,7 @@ def generate_point_cloud_from_depth(
     keyframes: List[KeyFrame],
     depth_data: List[Dict[str, Any]],
     sample_rate: int = 4
-) -> np.ndarray:
+) -> Dict[str, Any]:
     """
     Generate point cloud from depth maps
 
@@ -72,9 +73,12 @@ def generate_point_cloud_from_depth(
         sample_rate: Sample every Nth pixel
 
     Returns:
-        Point cloud array (N, 3) in meters
+        Dict with:
+            'points': Point cloud array (N, 3) in meters
+            'per_frame_extents': List of per-frame P2/P98 extents for each axis
     """
     all_points = []
+    per_frame_extents = []
 
     for keyframe, depth_info in zip(keyframes, depth_data):
         depth_map = depth_info['depth_map']
@@ -124,9 +128,20 @@ def generate_point_cloud_from_depth(
         # Stack to points
         points = np.stack([x, y, z], axis=-1).reshape(-1, 3)
 
-        # Filter out invalid points (reasonable indoor depth range: 0.3m - 15m)
-        valid_mask = (points[:, 2] > 0.3) & (points[:, 2] < 15.0)
+        # Filter out invalid points (indoor depth range: 0.1m - 10m)
+        valid_mask = (points[:, 2] > 0.1) & (points[:, 2] < 10.0)
         points = points[valid_mask]
+
+        # Compute per-frame extents (P2/P98 for robustness)
+        if len(points) > 10:
+            p2 = np.percentile(points, 2, axis=0)
+            p98 = np.percentile(points, 98, axis=0)
+            frame_extent = {
+                'x_extent': float(p98[0] - p2[0]),
+                'y_extent': float(p98[1] - p2[1]),
+                'z_extent': float(p98[2] - p2[2]),
+            }
+            per_frame_extents.append(frame_extent)
 
         all_points.append(points)
 
@@ -137,8 +152,14 @@ def generate_point_cloud_from_depth(
         if len(point_cloud) > 0:
             bounds = point_cloud.max(axis=0) - point_cloud.min(axis=0)
             logger.info(f"Generated point cloud: {len(point_cloud)} points")
-            logger.info(f"  Bounds: X={bounds[0]:.2f}m, Y={bounds[1]:.2f}m, Z={bounds[2]:.2f}m")
+            logger.info(f"  Combined bounds: X={bounds[0]:.2f}m, Y={bounds[1]:.2f}m, Z={bounds[2]:.2f}m")
 
-        return point_cloud
+        if per_frame_extents:
+            med_x = np.median([e['x_extent'] for e in per_frame_extents])
+            med_y = np.median([e['y_extent'] for e in per_frame_extents])
+            med_z = np.median([e['z_extent'] for e in per_frame_extents])
+            logger.info(f"  Per-frame median extents: X={med_x:.2f}m, Y={med_y:.2f}m, Z={med_z:.2f}m")
 
-    return np.zeros((0, 3))
+        return {'points': point_cloud, 'per_frame_extents': per_frame_extents}
+
+    return {'points': np.zeros((0, 3)), 'per_frame_extents': []}

@@ -281,8 +281,8 @@ class DepthScaleEstimator:
             # Calculate scale factor: real_size = projected_size * scale
             scale = real_size / projected_size
 
-            # Sanity check - scale should be reasonable
-            if not (0.1 < scale < 10.0):
+            # Sanity check - with metric depth model, scale should be near 1.0
+            if not (0.3 < scale < 3.0):
                 logger.debug(f"Rejecting outlier scale {scale:.2f} for {obj_class}")
                 continue
 
@@ -355,6 +355,10 @@ class DepthScaleEstimator:
         elif len(filtered_estimates) >= 2:
             avg_confidence = min(avg_confidence * 1.1, 0.90)
 
+        # Boost confidence if metric model scale is near 1.0 (confirms accuracy)
+        if 0.8 < weighted_scale < 1.2:
+            avg_confidence = min(avg_confidence * 1.15, 0.95)
+
         # Check consistency (low variance = more confident)
         if len(filtered_scales) > 1:
             cv = np.std(filtered_scales) / np.mean(filtered_scales)  # Coefficient of variation
@@ -390,6 +394,152 @@ class DepthScaleEstimator:
             'num_objects': 0,
             'details': []
         }
+
+    def compute_object_dimensions_3d(
+        self,
+        detections: List[Dict[str, Any]],
+        depth_data: List[Dict[str, Any]],
+        keyframes: List[Any]
+    ) -> List[Dict[str, Any]]:
+        """
+        Compute 3D dimensions and positions for each detection via depth backprojection.
+
+        For each detection, backprojects bbox/mask pixels into 3D using the depth map
+        and a pinhole camera model, then measures the 3D extent.
+
+        Args:
+            detections: List of detected objects with bounding boxes
+            depth_data: Depth maps for each frame
+            keyframes: Image keyframes
+
+        Returns:
+            Updated detections list with 'dimensions_3d' and 'position_3d' added
+        """
+        import cv2
+
+        for det in detections:
+            frame_idx = det.get('frame_idx', 0)
+            if frame_idx >= len(depth_data) or frame_idx >= len(keyframes):
+                frame_idx = 0
+
+            depth_map = depth_data[frame_idx]['depth_map']
+            keyframe = keyframes[frame_idx]
+            image = keyframe.image
+            img_h, img_w = image.shape[:2]
+            depth_h, depth_w = depth_map.shape
+
+            # Get focal length: EXIF if available, else 0.7 * width
+            if keyframe.focal_length:
+                fx = keyframe.focal_length * img_w / 36.0
+            else:
+                fx = img_w * 0.7
+            fy = fx
+
+            # Scale focal length for depth map resolution
+            scale_x = depth_w / img_w
+            scale_y = depth_h / img_h
+            fx_d = fx * scale_x
+            fy_d = fy * scale_y
+            cx, cy = depth_w / 2.0, depth_h / 2.0
+
+            bbox = det.get('bbox', [])
+            if len(bbox) != 4:
+                continue
+
+            x1, y1, x2, y2 = bbox
+
+            mask = det.get('mask')
+            if mask is not None and mask.size > 0:
+                # Resize mask to depth map resolution
+                mask_h, mask_w = mask.shape
+                if mask_h != depth_h or mask_w != depth_w:
+                    mask_resized = cv2.resize(
+                        mask.astype(np.uint8),
+                        (depth_w, depth_h),
+                        interpolation=cv2.INTER_NEAREST
+                    ).astype(bool)
+                else:
+                    mask_resized = mask.astype(bool)
+
+                # Get pixel coordinates within the mask
+                vs, us = np.where(mask_resized)
+                if len(vs) < 5:
+                    mask = None  # fall through to bbox path
+
+            if mask is not None and mask.size > 0 and len(vs) >= 5:
+                # Backproject mask pixels to 3D
+                depths = depth_map[vs, us]
+                valid = (depths > 0.1) & (depths < 10.0)
+                if valid.sum() < 5:
+                    continue
+
+                us_v, vs_v, zs = us[valid].astype(float), vs[valid].astype(float), depths[valid]
+                xs = (us_v - cx) * zs / fx_d
+                ys = (vs_v - cy) * zs / fy_d
+
+                # Use P2-P98 extent for robustness
+                x_lo, x_hi = np.percentile(xs, 2), np.percentile(xs, 98)
+                y_lo, y_hi = np.percentile(ys, 2), np.percentile(ys, 98)
+                z_lo, z_hi = np.percentile(zs, 2), np.percentile(zs, 98)
+
+                width_3d = float(x_hi - x_lo)
+                height_3d = float(y_hi - y_lo)
+                depth_3d = float(z_hi - z_lo)
+
+                pos_x = float(np.median(xs))
+                pos_y = float(np.median(ys))
+                pos_z = float(np.median(zs))
+            else:
+                # Bbox fallback: backproject bbox corners using median depth at center
+                bx1 = int(x1 * scale_x)
+                by1 = int(y1 * scale_y)
+                bx2 = int(x2 * scale_x)
+                by2 = int(y2 * scale_y)
+                bx1, bx2 = np.clip([bx1, bx2], 0, depth_w - 1)
+                by1, by2 = np.clip([by1, by2], 0, depth_h - 1)
+
+                if bx2 <= bx1 or by2 <= by1:
+                    continue
+
+                region = depth_map[by1:by2, bx1:bx2]
+                if region.size == 0:
+                    continue
+
+                z_med = float(np.median(region))
+                if z_med <= 0.1:
+                    continue
+
+                # Backproject bbox corners at median depth
+                x3d_1 = (bx1 - cx) * z_med / fx_d
+                x3d_2 = (bx2 - cx) * z_med / fx_d
+                y3d_1 = (by1 - cy) * z_med / fy_d
+                y3d_2 = (by2 - cy) * z_med / fy_d
+
+                width_3d = float(abs(x3d_2 - x3d_1))
+                height_3d = float(abs(y3d_2 - y3d_1))
+                depth_3d = float(np.std(region[region > 0.1]) * 2) if np.any(region > 0.1) else 0.1
+
+                pos_x = float((x3d_1 + x3d_2) / 2)
+                pos_y = float((y3d_1 + y3d_2) / 2)
+                pos_z = float(z_med)
+
+            det['dimensions_3d'] = {
+                'width': max(width_3d, 0.01),
+                'height': max(height_3d, 0.01),
+                'depth': max(depth_3d, 0.01)
+            }
+            det['position_3d'] = {
+                'x': pos_x,
+                'y': pos_y,
+                'z': pos_z
+            }
+
+            logger.debug(
+                f"  {det.get('class', '?')}: dims_3d=({width_3d:.2f}, {height_3d:.2f}, {depth_3d:.2f})m, "
+                f"pos_3d=({pos_x:.2f}, {pos_y:.2f}, {pos_z:.2f})m"
+            )
+
+        return detections
 
     def apply_scale_to_depth(
         self,

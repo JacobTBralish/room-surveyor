@@ -97,14 +97,26 @@ class RoomAnalysisPipeline:
                 keyframes
             )
 
-            # Apply refined scale to depth maps if confidence is reasonable
-            if depth_scale_result['confidence'] > 0.4 and depth_scale_result['scale_factor'] != 1.0:
+            # Apply refined scale to depth maps only if significant and confident
+            # With metric depth model, scale should be near 1.0; skip minor adjustments
+            scale_factor = depth_scale_result['scale_factor']
+            scale_confidence = depth_scale_result['confidence']
+            if abs(scale_factor - 1.0) > 0.1 and scale_confidence > 0.5:
                 logger.info(f"Applying depth scale factor: {depth_scale_result['scale_factor']:.3f}")
                 depth_data = await asyncio.to_thread(
                     depth_scale_estimator.apply_scale_to_depth,
                     depth_data,
                     depth_scale_result['scale_factor']
                 )
+
+            # Compute 3D dimensions and positions AFTER scale correction
+            # so backprojected sizes use the corrected depth maps
+            detections = await asyncio.to_thread(
+                depth_scale_estimator.compute_object_dimensions_3d,
+                detections,
+                depth_data,
+                keyframes
+            )
 
             # Stage 5: 3D Reconstruction (if enabled)
             if self.mode_config.enable_reconstruction and not self.mode_config.skip_reconstruction:
@@ -122,15 +134,17 @@ class RoomAnalysisPipeline:
                 )
             else:
                 logger.info("Stage 5: Generating point cloud from depth (fast mode)")
+                depth_result = await asyncio.to_thread(
+                    generate_point_cloud_from_depth,
+                    keyframes,
+                    depth_data
+                )
                 reconstruction = {
                     "cameras": [],
                     "images": [],
                     "points": [],
-                    "depth_points": await asyncio.to_thread(
-                        generate_point_cloud_from_depth,
-                        keyframes,
-                        depth_data
-                    )
+                    "depth_points": depth_result['points'],
+                    "per_frame_extents": depth_result['per_frame_extents']
                 }
 
             # Stage 6: Room Layout Extraction
@@ -152,7 +166,11 @@ class RoomAnalysisPipeline:
                 else:
                     point_cloud = colmap_points
 
-            layout = await asyncio.to_thread(extract_room_layout, point_cloud)
+            per_frame_extents = reconstruction.get('per_frame_extents', [])
+            layout = await asyncio.to_thread(
+                extract_room_layout, point_cloud,
+                per_frame_extents=per_frame_extents
+            )
 
             # Stage 7: Final Scale Calibration
             logger.info("Stage 7: Final Scale Calibration")
@@ -222,6 +240,10 @@ class RoomAnalysisPipeline:
                 layout
             )
 
+            # Use deduplicated detections from spatial analysis
+            # (the dedup step filters out duplicate same-class objects by 3D proximity)
+            deduped_detections = spatial_analysis.get('detections', detections)
+
             # Stage 9: Generate Output
             logger.info("Stage 9: Generating Output")
             job_manager.update_job(
@@ -237,7 +259,7 @@ class RoomAnalysisPipeline:
                 job_id=job_id,
                 mode=self.mode,
                 layout=layout,
-                detections=detections,
+                detections=deduped_detections,
                 spatial_analysis=spatial_analysis,
                 calibration=calibration,
                 processing_time=processing_time,

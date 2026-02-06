@@ -36,7 +36,7 @@ def draw_detections(image: np.ndarray, detections: list) -> np.ndarray:
 
     return img
 
-def visualize_job(job_id: str, output_dir: str = "app/output"):
+def visualize_job(job_id: str, output_dir: str = "app/output", image_dir: str = None):
     """
     Visualize analysis results for a job
 
@@ -105,17 +105,177 @@ def visualize_job(job_id: str, output_dir: str = "app/output"):
     for obj_type, count in sorted(object_counts.items()):
         print(f"  - {obj_type}: {count}")
 
-    # Create visualizations summary
+    # Create visualizations if images provided
     print("\n" + "="*60)
-    print("Note: Image visualizations require original images")
-    print("To add visualizations, re-run analysis with debug mode")
+    if image_dir:
+        visualize_segmentation(image_dir, output_path, result)
+    else:
+        print("Note: Pass --images <dir> to generate segmentation visualizations")
     print("="*60)
+
+def get_class_color(class_name: str, idx: int) -> tuple:
+    """Get a deterministic BGR color for an object class."""
+    palette = [
+        (0, 255, 0),    # green
+        (255, 0, 0),    # blue
+        (0, 0, 255),    # red
+        (255, 255, 0),  # cyan
+        (0, 255, 255),  # yellow
+        (255, 0, 255),  # magenta
+        (128, 255, 0),  # light green
+        (255, 128, 0),  # light blue
+        (0, 128, 255),  # orange
+        (128, 0, 255),  # purple
+    ]
+    return palette[idx % len(palette)]
+
+
+def visualize_segmentation(image_dir: str, output_path: Path, result: dict):
+    """
+    Run detection + segmentation on original images and save overlay visualizations.
+
+    Args:
+        image_dir: Directory containing original input images
+        output_path: Directory to save visualizations
+        result: API result dict (used for summary context)
+    """
+    import torch
+    from app.config import get_settings
+    from app.models.detector import load_detector_model
+    from app.models.segmentation import load_segmentation_model
+
+    settings = get_settings()
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    # Collect images
+    img_dir = Path(image_dir)
+    image_files = sorted(
+        list(img_dir.glob("*.jpg")) +
+        list(img_dir.glob("*.jpeg")) +
+        list(img_dir.glob("*.png"))
+    )
+    if not image_files:
+        print(f"No images found in {image_dir}")
+        return
+
+    print(f"SEGMENTATION VISUALIZATION ({len(image_files)} images)")
+    print("-" * 60)
+
+    # Load models
+    try:
+        print("  Loading YOLO detector...")
+        detector = load_detector_model(settings.models.detector, device)
+    except Exception as e:
+        print(f"  ERROR loading detector: {e}")
+        return
+
+    try:
+        print("  Loading SAM segmentation model...")
+        segmentor = load_segmentation_model(settings.models.segmentation, device)
+        print(f"  SAM loaded (SAM2={segmentor.is_sam2}, model={'available' if segmentor.model else 'NONE - will use bbox fallback'})")
+    except Exception as e:
+        print(f"  ERROR loading segmentation model: {e}")
+        return
+
+    # Classes to ignore
+    IGNORED_CLASSES = {'person', 'people', 'human'}
+
+    for idx, img_path in enumerate(image_files, 1):
+        print(f"\n  [{idx}/{len(image_files)}] {img_path.name}")
+
+        img = cv2.imread(str(img_path))
+        if img is None:
+            print(f"    Failed to read image")
+            continue
+
+        h, w = img.shape[:2]
+
+        # Detect objects
+        detections = detector.detect(img)
+        detections = [d for d in detections if d['class'].lower() not in IGNORED_CLASSES]
+        print(f"    Detected {len(detections)} objects")
+
+        if not detections:
+            # Save original with no overlay
+            cv2.imwrite(str(output_path / f"{img_path.stem}_segmentation.jpg"), img)
+            continue
+
+        # Run SAM segmentation
+        boxes = [d['bbox'] for d in detections]
+        seg_results = segmentor.segment_from_boxes(img, boxes)
+
+        # Build overlay
+        overlay = img.copy()
+        mask_overlay = np.zeros_like(img)
+
+        # Assign a color per class
+        class_color_map = {}
+        color_idx = 0
+        for det in detections:
+            cls = det['class']
+            if cls not in class_color_map:
+                class_color_map[cls] = get_class_color(cls, color_idx)
+                color_idx += 1
+
+        # Draw masks
+        for det, seg in zip(detections, seg_results):
+            color = class_color_map[det['class']]
+            mask = seg.get('mask')
+            if mask is not None and np.any(mask):
+                mask_overlay[mask] = color
+
+        # Blend mask overlay with original (alpha = 0.4)
+        alpha = 0.4
+        blended = cv2.addWeighted(img, 1.0, mask_overlay, alpha, 0)
+
+        # Draw bounding boxes and labels on top
+        for det, seg in zip(detections, seg_results):
+            color = class_color_map[det['class']]
+            bbox = det['bbox']
+            x1, y1, x2, y2 = map(int, bbox)
+            cv2.rectangle(blended, (x1, y1), (x2, y2), color, 2)
+
+            score = seg.get('score', det['confidence'])
+            label = f"{det['class']} {score:.2f}"
+            (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.5, 1)
+            cv2.rectangle(blended, (x1, y1 - th - 6), (x1 + tw + 4, y1), color, -1)
+            cv2.putText(blended, label, (x1 + 2, y1 - 4),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)
+
+        # Save
+        seg_path = output_path / f"{img_path.stem}_segmentation.jpg"
+        cv2.imwrite(str(seg_path), blended)
+        print(f"    Saved {seg_path.name}")
+
+        # Also save a side-by-side (original | segmentation)
+        combined = np.hstack([img, blended])
+        combined_path = output_path / f"{img_path.stem}_seg_combined.jpg"
+        cv2.imwrite(str(combined_path), combined)
+
+    # Unload segmentation model to free GPU memory
+    segmentor.unload()
+    print(f"\n  Segmentation visualizations saved to {output_path}")
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description='Visualize RoomSurveyor analysis results')
-    parser.add_argument('job_id', help='Job ID to visualize')
+    parser.add_argument('job_id', nargs='?', default=None,
+                        help='Job ID to visualize (optional if using --segment-only)')
     parser.add_argument('--output', '-o', default='app/output', help='Output directory')
+    parser.add_argument('--images', '-i', default=None,
+                        help='Directory containing original images for segmentation visualization')
+    parser.add_argument('--segment-only', action='store_true',
+                        help='Run segmentation visualization on images without fetching API results')
 
     args = parser.parse_args()
 
-    visualize_job(args.job_id, args.output)
+    if args.segment_only:
+        if not args.images:
+            parser.error("--segment-only requires --images <dir>")
+        output_path = Path(args.output) / "segmentation"
+        output_path.mkdir(parents=True, exist_ok=True)
+        visualize_segmentation(args.images, output_path, {})
+    else:
+        if not args.job_id:
+            parser.error("job_id is required unless using --segment-only")
+        visualize_job(args.job_id, args.output, args.images)

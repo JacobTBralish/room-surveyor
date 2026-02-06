@@ -13,7 +13,7 @@ api:
 models:
   # Depth Estimation
   depth:
-    name: "depth-anything/Depth-Anything-V2-Base-hf"
+    name: "depth-anything/Depth-Anything-V2-Metric-Indoor-Base-hf"
     precision: "fp16"
     device: "cuda"
     batch_size: 1

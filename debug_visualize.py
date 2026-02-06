@@ -112,8 +112,9 @@ def visualize_images(image_dir: str, output_dir: str = "debug_output"):
         # Get depth map (depth model expects BGR numpy array)
         depth_map = depth_model.predict(img)
 
-        # Depth map is already normalized (0-1), convert to 0-255
-        depth_vis = (depth_map * 255).astype(np.uint8)
+        # Depth map is metric (0.3–8m+), normalize to 0-1 before colormap
+        depth_norm = (depth_map - depth_map.min()) / (depth_map.max() - depth_map.min() + 1e-8)
+        depth_vis = (depth_norm * 255).astype(np.uint8)
 
         # Apply colormap
         depth_colored = cv2.applyColorMap(depth_vis, cv2.COLORMAP_VIRIDIS)

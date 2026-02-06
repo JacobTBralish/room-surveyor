@@ -169,7 +169,11 @@ class DepthScaleCalibrator:
                 continue
 
             # Estimate focal length (in pixels)
-            focal_length_px = image.shape[1] * 1.2
+            # Use keyframe's EXIF focal length if available, else 0.7 * width
+            if hasattr(keyframes[0], 'focal_length') and keyframes[0].focal_length:
+                focal_length_px = keyframes[0].focal_length * image.shape[1] / 36.0
+            else:
+                focal_length_px = image.shape[1] * 0.7
 
             # Project bbox to 3D (simple pinhole camera model)
             # Real-world width: width_real = (bbox_width_px * depth) / focal_length

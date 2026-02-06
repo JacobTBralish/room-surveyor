@@ -3,7 +3,8 @@
     "allow": [
       "Bash(python3 -m py_compile:*)",
       "Bash(curl:*)",
-      "Bash(python3:*)"
+      "Bash(python3:*)",
+      "Bash(find:*)"
     ]
   }
 }
