@@ -136,10 +136,27 @@ def generate_point_cloud_from_depth(
         if len(points) > 10:
             p2 = np.percentile(points, 2, axis=0)
             p98 = np.percentile(points, 98, axis=0)
+
+            # Depth-filtered height: restrict to P30-P70 depth band
+            # where camera typically sees full floor-to-ceiling
+            z_vals = points[:, 2]
+            z_p30 = np.percentile(z_vals, 30)
+            z_p70 = np.percentile(z_vals, 70)
+            mid_depth_mask = (z_vals >= z_p30) & (z_vals <= z_p70)
+            mid_depth_points = points[mid_depth_mask]
+
+            if len(mid_depth_points) > 10:
+                y_p5 = np.percentile(mid_depth_points[:, 1], 5)
+                y_p95 = np.percentile(mid_depth_points[:, 1], 95)
+                height_est = float(y_p95 - y_p5)
+            else:
+                height_est = float(p98[1] - p2[1])
+
             frame_extent = {
                 'x_extent': float(p98[0] - p2[0]),
                 'y_extent': float(p98[1] - p2[1]),
                 'z_extent': float(p98[2] - p2[2]),
+                'height_estimate': height_est,
             }
             per_frame_extents.append(frame_extent)
 
@@ -159,6 +176,9 @@ def generate_point_cloud_from_depth(
             med_y = np.median([e['y_extent'] for e in per_frame_extents])
             med_z = np.median([e['z_extent'] for e in per_frame_extents])
             logger.info(f"  Per-frame median extents: X={med_x:.2f}m, Y={med_y:.2f}m, Z={med_z:.2f}m")
+            height_ests = [e['height_estimate'] for e in per_frame_extents if 'height_estimate' in e]
+            if height_ests:
+                logger.info(f"  Depth-filtered height median: {np.median(height_ests):.2f}m")
 
         return {'points': point_cloud, 'per_frame_extents': per_frame_extents}
 

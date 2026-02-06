@@ -11,20 +11,54 @@ NC='\033[0m'
 
 # Check arguments
 if [ $# -lt 1 ]; then
-    echo -e "${RED}Usage: $0 <video_file> [mode]${NC}"
+    echo -e "${RED}Usage: $0 <video_file> [mode] [--ref dimension=meters]...${NC}"
     echo ""
     echo "Arguments:"
-    echo "  video_file    Path to video file (mp4, mov, avi, webm)"
-    echo "  mode          Processing mode: fast, standard, or high_accuracy (default: standard)"
+    echo "  video_file         Path to video file (mp4, mov, avi, webm)"
+    echo "  mode               Processing mode: fast, standard, or high_accuracy (default: standard)"
+    echo "  --ref dim=value    Reference measurement for calibration (can repeat)"
+    echo "                     dim: length, width, or height; value: meters"
     echo ""
     echo "Example:"
     echo "  $0 ./room_video.mp4"
-    echo "  $0 /path/to/video.mp4 high_accuracy"
+    echo "  $0 /path/to/video.mp4 high_accuracy --ref length=3.8"
+    echo "  $0 ./room.mp4 standard --ref length=3.8 --ref height=2.4"
     exit 1
 fi
 
 VIDEO_FILE="$1"
-MODE="${2:-standard}"
+shift
+
+# Parse mode (first non-flag arg) and --ref flags
+MODE="standard"
+REFS=""
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --ref)
+            if [ -z "$2" ]; then
+                echo -e "${RED}Error: --ref requires a value (e.g. --ref length=3.8)${NC}"
+                exit 1
+            fi
+            DIM=$(echo "$2" | cut -d= -f1)
+            VAL=$(echo "$2" | cut -d= -f2)
+            if [[ ! "$DIM" =~ ^(length|width|height)$ ]]; then
+                echo -e "${RED}Error: --ref dimension must be length, width, or height${NC}"
+                exit 1
+            fi
+            REFS="${REFS}${DIM}=${VAL},"
+            shift 2
+            ;;
+        fast|standard|high_accuracy)
+            MODE="$1"
+            shift
+            ;;
+        *)
+            echo -e "${RED}Unknown argument: $1${NC}"
+            exit 1
+            ;;
+    esac
+done
+
 API_URL="http://localhost:8000/api/v1/analyze"
 
 # Validate file
@@ -59,6 +93,9 @@ echo "Video file: $VIDEO_FILE"
 echo "File size: $FILE_SIZE"
 echo "Format: $FORMAT"
 echo "Processing mode: $MODE"
+if [ -n "$REFS" ]; then
+    echo "References: ${REFS%,}"
+fi
 echo ""
 
 # Create JSON request with Python
@@ -89,6 +126,17 @@ request = {
         "format": fmt
     }
 }
+
+# Parse references
+refs_str = "$REFS"
+if refs_str:
+    references = []
+    for entry in refs_str.strip(",").split(","):
+        if "=" in entry:
+            dim, val = entry.split("=", 1)
+            references.append({"dimension": dim, "value_meters": float(val)})
+    if references:
+        request["references"] = references
 
 print(json.dumps(request))
 EOF

@@ -11,20 +11,54 @@ NC='\033[0m' # No Color
 
 # Check arguments
 if [ $# -lt 1 ]; then
-    echo -e "${RED}Usage: $0 <image_directory> [mode]${NC}"
+    echo -e "${RED}Usage: $0 <image_directory> [mode] [--ref dimension=meters]...${NC}"
     echo ""
     echo "Arguments:"
     echo "  image_directory    Path to directory containing images (required)"
-    echo "  mode               Processing mode: fast, standard, or high_accuracy (default: fast)"
+    echo "  mode               Processing mode: fast, standard, or high_accuracy (default: standard)"
+    echo "  --ref dim=value    Reference measurement for calibration (can repeat)"
+    echo "                     dim: length, width, or height; value: meters"
     echo ""
     echo "Example:"
     echo "  $0 ./test_images"
-    echo "  $0 /path/to/images standard"
+    echo "  $0 /path/to/images standard --ref length=3.8"
+    echo "  $0 ./test_images fast --ref length=3.8 --ref height=2.4"
     exit 1
 fi
 
 IMAGE_DIR="$1"
-MODE="${2:-standard}"  # Changed default from 'fast' to 'standard'
+shift
+
+# Parse mode (first non-flag arg) and --ref flags
+MODE="standard"
+REFS=""
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --ref)
+            if [ -z "$2" ]; then
+                echo -e "${RED}Error: --ref requires a value (e.g. --ref length=3.8)${NC}"
+                exit 1
+            fi
+            DIM=$(echo "$2" | cut -d= -f1)
+            VAL=$(echo "$2" | cut -d= -f2)
+            if [[ ! "$DIM" =~ ^(length|width|height)$ ]]; then
+                echo -e "${RED}Error: --ref dimension must be length, width, or height${NC}"
+                exit 1
+            fi
+            REFS="${REFS}${DIM}=${VAL},"
+            shift 2
+            ;;
+        fast|standard|high_accuracy)
+            MODE="$1"
+            shift
+            ;;
+        *)
+            echo -e "${RED}Unknown argument: $1${NC}"
+            exit 1
+            ;;
+    esac
+done
+
 API_URL="http://localhost:8000/api/v1/analyze"
 
 # Validate directory
@@ -38,6 +72,9 @@ echo -e "${GREEN}===========================${NC}"
 echo ""
 echo "Image directory: $IMAGE_DIR"
 echo "Processing mode: $MODE"
+if [ -n "$REFS" ]; then
+    echo "References: ${REFS%,}"
+fi
 echo ""
 
 # Create JSON request with Python
@@ -93,6 +130,17 @@ request = {
     "inputType": "images",
     "images": images
 }
+
+# Parse references
+refs_str = "$REFS"
+if refs_str:
+    references = []
+    for entry in refs_str.strip(",").split(","):
+        if "=" in entry:
+            dim, val = entry.split("=", 1)
+            references.append({"dimension": dim, "value_meters": float(val)})
+    if references:
+        request["references"] = references
 
 # Output JSON to stdout (will be captured by shell)
 print(json.dumps(request))

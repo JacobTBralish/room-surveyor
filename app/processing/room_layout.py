@@ -309,8 +309,14 @@ def estimate_room_dimensions(
 
         logger.info(f"Per-frame median extents: X={med_x:.2f}m, Y={med_y:.2f}m, Z={med_z:.2f}m")
 
-        # Y axis is vertical in camera coords → room height
-        height = med_y
+        # Use depth-filtered height estimate if available (avoids frustum-inflated Y)
+        height_estimates = [e['height_estimate'] for e in per_frame_extents
+                           if 'height_estimate' in e]
+        if height_estimates:
+            height = float(np.median(height_estimates))
+            logger.info(f"Using depth-filtered height: {height:.2f}m (raw Y: {med_y:.2f}m)")
+        else:
+            height = med_y
 
         # X and Z are horizontal → room width and length
         # Assign larger to length, smaller to width
@@ -325,14 +331,6 @@ def estimate_room_dimensions(
         width = float(max_coords[0] - min_coords[0])
         length = float(max_coords[1] - min_coords[1])
         height = float(max_coords[2] - min_coords[2])
-
-    # Sanity clamp for height with metric depth model
-    if height > 6.0:
-        logger.warning(f"Room height {height:.1f}m exceeds 6m — clamping to 3.0m")
-        height = 3.0
-    elif height < 1.5:
-        logger.warning(f"Room height {height:.1f}m below 1.5m — setting to 2.7m")
-        height = 2.7
 
     return {
         "width": width,   # smaller horizontal dimension

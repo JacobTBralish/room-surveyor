@@ -20,6 +20,12 @@ class VideoInput(BaseModel):
     format: str = Field(..., description="Video format (mp4, avi, etc.)")
 
 
+class ReferenceMeasurement(BaseModel):
+    """A known real-world measurement for scale calibration"""
+    dimension: Literal["length", "width", "height"] = Field(..., description="Which room dimension")
+    value_meters: float = Field(..., gt=0, description="Known measurement in meters")
+
+
 class AnalysisRequest(BaseModel):
     """Room analysis request"""
     mode: Literal["fast", "standard", "high_accuracy"] = Field(
@@ -29,6 +35,9 @@ class AnalysisRequest(BaseModel):
     inputType: Literal["images", "video"] = Field(..., description="Input type")
     images: Optional[List[ImageInput]] = Field(None, description="Input images (4-20)")
     video: Optional[VideoInput] = Field(None, description="Input video (15-30 seconds)")
+    references: Optional[List[ReferenceMeasurement]] = Field(
+        None, description="Known room measurements for scale calibration (1-3)"
+    )
 
 
 # Output Schemas
