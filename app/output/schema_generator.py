@@ -16,6 +16,7 @@ from app.api.schemas import (
     BoundingBox3D,
     Point3D
 )
+from app.config.object_priors import OBJECT_HEIGHT_PRIORS
 from app.output.converters import get_alternate_units
 from app.utils.logging import get_logger
 
@@ -217,27 +218,6 @@ def generate_walls(layout: Dict[str, Any]) -> List[WallInfo]:
     return walls
 
 
-# Known object heights in meters for z-dimension estimation
-_OBJECT_HEIGHT_PRIORS = {
-    'door': 2.03,
-    'dining table': 0.75,
-    'table': 0.75,
-    'desk': 0.75,
-    'chair': 0.85,
-    'office chair': 1.0,
-    'refrigerator': 1.7,
-    'tv': 0.6,
-    'monitor': 0.35,
-    'bed': 0.55,
-    'couch': 0.85,
-    'sofa': 0.85,
-    'bottle': 0.25,
-    'remote': 0.03,
-    'laptop': 0.03,
-    'book': 0.03,
-}
-
-
 def generate_objects(
     detections: List[Dict[str, Any]],
     spatial_analysis: Dict[str, Any],
@@ -275,7 +255,7 @@ def generate_objects(
             # Always use known height priors when available — bbox-based
             # backprojected height includes background and is unreliable
             # without good segmentation masks
-            height_m = _OBJECT_HEIGHT_PRIORS.get(obj_class, dims_3d['height'])
+            height_m = OBJECT_HEIGHT_PRIORS.get(obj_class, dims_3d['height'])
         else:
             # Fallback: convert bbox dimensions from pixels to meters
             bbox_size = det.get('bbox_size', [1.0, 1.0])
@@ -285,7 +265,7 @@ def generate_objects(
             depth_m = (bbox_size[1] / img_h) * room_length
 
             # Use object prior for height, fall back to 0.5m
-            height_m = _OBJECT_HEIGHT_PRIORS.get(obj_class, 0.5)
+            height_m = OBJECT_HEIGHT_PRIORS.get(obj_class, 0.5)
 
         bbox = BoundingBox3D(
             center=Point3D(x=position['x'], y=position['y'], z=position['z']),

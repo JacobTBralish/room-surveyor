@@ -135,36 +135,3 @@ def calculate_contrast(image: np.ndarray) -> float:
     return min(100.0, max(0.0, score))
 
 
-def check_exposure(image: np.ndarray) -> Dict[str, Any]:
-    """
-    Check if image is over or under exposed
-
-    Args:
-        image: Input image
-
-    Returns:
-        Exposure information
-    """
-    # Convert to grayscale
-    if len(image.shape) == 3:
-        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-    else:
-        gray = image
-
-    # Calculate histogram
-    hist = cv2.calcHist([gray], [0], None, [256], [0, 256])
-
-    # Check for overexposure (too many bright pixels)
-    bright_pixels = np.sum(hist[240:]) / gray.size
-    overexposed = bright_pixels > 0.05  # More than 5% very bright
-
-    # Check for underexposure (too many dark pixels)
-    dark_pixels = np.sum(hist[:16]) / gray.size
-    underexposed = dark_pixels > 0.05  # More than 5% very dark
-
-    return {
-        "overexposed": overexposed,
-        "underexposed": underexposed,
-        "bright_pixel_ratio": bright_pixels,
-        "dark_pixel_ratio": dark_pixels
-    }

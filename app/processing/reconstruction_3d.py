@@ -3,6 +3,7 @@
 from typing import List, Dict, Any, Optional
 import numpy as np
 
+from app.config.object_priors import DEFAULT_FOCAL_LENGTH_FACTOR
 from app.preprocessing.keyframe import KeyFrame
 from app.models.model_manager import get_model_manager
 from app.utils.logging import get_logger
@@ -39,7 +40,7 @@ def reconstruct_3d(
             focal_lengths.append(focal_px)
         else:
             # Estimate from image size (typical smartphone ~70° FOV)
-            focal_px = keyframe.image.shape[1] * 0.7
+            focal_px = keyframe.image.shape[1] * DEFAULT_FOCAL_LENGTH_FACTOR
             focal_lengths.append(focal_px)
 
     # Reconstruct
@@ -106,7 +107,7 @@ def generate_point_cloud_from_depth(
             # Typical smartphone/webcam FOV is 60-80 degrees
             # FOV = 2 * atan(sensor_width / (2 * focal_length))
             # For 70 degree FOV: focal_length ≈ sensor_width / (2 * tan(35°)) ≈ 0.7 * width
-            fx = fy = img_w * 0.7
+            fx = fy = img_w * DEFAULT_FOCAL_LENGTH_FACTOR
 
         # Adjust focal length for depth map resolution if different from image
         scale_x = w / img_w

@@ -11,7 +11,7 @@ from app.utils.logging import get_logger
 logger = get_logger("processing.object_detection")
 
 
-def detect_objects(keyframes: List[KeyFrame], use_segmentation: bool = True) -> List[Dict[str, Any]]:
+def detect_objects(keyframes: List[KeyFrame], use_segmentation: bool = True, return_per_frame: bool = False):
     """
     Detect objects in keyframes with optional segmentation
 
@@ -20,7 +20,8 @@ def detect_objects(keyframes: List[KeyFrame], use_segmentation: bool = True) -> 
         use_segmentation: Whether to run SAM segmentation on detections
 
     Returns:
-        List of merged detections with optional masks
+        List of merged detections with optional masks.
+        If return_per_frame is True, returns (merged, per_frame_list) tuple.
     """
     logger.info(f"Detecting objects in {len(keyframes)} keyframes")
 
@@ -78,6 +79,8 @@ def detect_objects(keyframes: List[KeyFrame], use_segmentation: bool = True) -> 
 
     logger.info(f"Merged to {len(merged_detections)} unique objects")
 
+    if return_per_frame:
+        return merged_detections, frame_detections
     return merged_detections
 
 

@@ -8,91 +8,10 @@ generating point clouds, improving overall calibration accuracy.
 from typing import List, Dict, Any, Optional, Tuple
 import numpy as np
 
+from app.config.object_priors import OBJECT_PRIORS, DEFAULT_FOCAL_LENGTH_FACTOR
 from app.utils.logging import get_logger
 
 logger = get_logger("processing.depth_scale_estimator")
-
-
-# Known object dimensions in meters (real-world measurements)
-OBJECT_PRIORS = {
-    # Doors - very reliable reference
-    "door": {
-        "height": 2.03,  # Standard US door: 80 inches
-        "width": 0.91,   # Standard US door: 36 inches
-        "confidence": 0.95,
-        "use_dimension": "height"  # Height is most reliable
-    },
-    # Tables
-    "dining table": {
-        "height": 0.75,
-        "length": 1.8,
-        "width": 0.9,
-        "confidence": 0.75,
-        "use_dimension": "height"
-    },
-    "table": {
-        "height": 0.75,
-        "confidence": 0.65,
-        "use_dimension": "height"
-    },
-    "desk": {
-        "height": 0.75,
-        "confidence": 0.70,
-        "use_dimension": "height"
-    },
-    # Chairs
-    "chair": {
-        "height": 0.85,  # Seat back height from floor
-        "seat_height": 0.45,
-        "width": 0.45,
-        "confidence": 0.60,
-        "use_dimension": "height"
-    },
-    "office chair": {
-        "height": 1.0,
-        "confidence": 0.55,
-        "use_dimension": "height"
-    },
-    # Appliances
-    "refrigerator": {
-        "height": 1.7,
-        "width": 0.75,
-        "confidence": 0.80,
-        "use_dimension": "height"
-    },
-    "tv": {
-        "height": 0.6,
-        "width": 1.2,
-        "confidence": 0.50,  # TV sizes vary a lot
-        "use_dimension": "width"
-    },
-    "monitor": {
-        "height": 0.35,
-        "width": 0.55,
-        "confidence": 0.45,
-        "use_dimension": "width"
-    },
-    # Other
-    "bed": {
-        "height": 0.55,  # Mattress top from floor
-        "length": 2.0,
-        "width": 1.5,
-        "confidence": 0.70,
-        "use_dimension": "height"
-    },
-    "couch": {
-        "height": 0.85,
-        "length": 2.0,
-        "confidence": 0.65,
-        "use_dimension": "height"
-    },
-    "sofa": {
-        "height": 0.85,
-        "length": 2.0,
-        "confidence": 0.65,
-        "use_dimension": "height"
-    },
-}
 
 
 class DepthScaleEstimator:
@@ -428,11 +347,11 @@ class DepthScaleEstimator:
             img_h, img_w = image.shape[:2]
             depth_h, depth_w = depth_map.shape
 
-            # Get focal length: EXIF if available, else 0.7 * width
+            # Get focal length: EXIF if available, else default factor * width
             if keyframe.focal_length:
                 fx = keyframe.focal_length * img_w / 36.0
             else:
-                fx = img_w * 0.7
+                fx = img_w * DEFAULT_FOCAL_LENGTH_FACTOR
             fy = fx
 
             # Scale focal length for depth map resolution

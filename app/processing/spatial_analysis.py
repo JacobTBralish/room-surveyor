@@ -1,6 +1,6 @@
 """Spatial analysis and relationships"""
 
-from typing import List, Dict, Any, Tuple, Optional
+from typing import List, Dict, Any, Tuple
 import numpy as np
 
 from app.utils.logging import get_logger
@@ -24,11 +24,8 @@ def analyze_spatial_relationships(
     """
     logger.info("Analyzing spatial relationships")
 
-    # Determine room orientation (front/back walls)
-    orientation = determine_room_orientation(detections, layout)
-
     # Calculate object positions relative to walls
-    object_positions = calculate_object_positions(detections, layout, orientation)
+    object_positions = calculate_object_positions(detections, layout)
 
     # Deduplicate same-class objects with similar 3D positions
     object_positions, detections = deduplicate_by_position(
@@ -42,7 +39,6 @@ def analyze_spatial_relationships(
     surfaces = identify_placeable_surfaces(detections, layout)
 
     return {
-        "orientation": orientation,
         "object_positions": object_positions,
         "detections": detections,
         "relationships": relationships,
@@ -50,59 +46,9 @@ def analyze_spatial_relationships(
     }
 
 
-def determine_room_orientation(
-    detections: List[Dict[str, Any]],
-    layout: Dict[str, Any]
-) -> Dict[str, Any]:
-    """
-    Determine room orientation (front/back walls)
-
-    Rules:
-    - Door wall is typically the back wall
-    - TV/display wall is typically the front wall
-
-    Args:
-        detections: Detected objects
-        layout: Room layout
-
-    Returns:
-        Orientation information
-    """
-    orientation = {
-        "front_wall": None,
-        "back_wall": None,
-        "confidence": 0.5
-    }
-
-    # Check for door
-    door_detections = [d for d in detections if d['class'] == 'door']
-    if door_detections:
-        # Door is typically on back wall
-        # Assume door is in the image with smallest Y coordinate (back of room)
-        door = min(door_detections, key=lambda d: d['bbox_center'][1])
-        orientation["back_wall"] = "bottom"  # In image space
-        orientation["confidence"] = 0.8
-
-    # Check for TV/display
-    display_detections = [
-        d for d in detections
-        if d['class'] in ['tv', 'monitor', 'display', 'projector screen']
-    ]
-    if display_detections:
-        # TV is typically on front wall
-        display = max(display_detections, key=lambda d: d['confidence'])
-        orientation["front_wall"] = "top"  # In image space
-        orientation["confidence"] = 0.8
-
-    logger.info(f"Room orientation: {orientation}")
-
-    return orientation
-
-
 def calculate_object_positions(
     detections: List[Dict[str, Any]],
-    layout: Dict[str, Any],
-    orientation: Dict[str, Any]
+    layout: Dict[str, Any]
 ) -> List[Dict[str, Any]]:
     """
     Calculate object positions relative to room

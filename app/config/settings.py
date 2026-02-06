@@ -7,6 +7,11 @@ import yaml
 from pathlib import Path
 
 
+def _config_dir() -> Path:
+    """Project root config directory (app/config/settings.py -> project_root/config)."""
+    return Path(__file__).parent.parent.parent / "config"
+
+
 class APIConfig(BaseModel):
     """API configuration"""
     host: str = "0.0.0.0"
@@ -135,8 +140,7 @@ def get_settings() -> Settings:
     """Get application settings singleton"""
     global _settings
     if _settings is None:
-        # Try to load from config file
-        config_path = Path(__file__).parent.parent / "config" / "local.yaml"
+        config_path = _config_dir() / "local.yaml"
         if config_path.exists():
             _settings = Settings.from_yaml(str(config_path))
         else:
@@ -148,5 +152,5 @@ def reload_settings(config_path: Optional[str] = None):
     """Reload settings from configuration file"""
     global _settings
     if config_path is None:
-        config_path = str(Path(__file__).parent.parent / "config" / "local.yaml")
+        config_path = str(_config_dir() / "local.yaml")
     _settings = Settings.from_yaml(config_path)

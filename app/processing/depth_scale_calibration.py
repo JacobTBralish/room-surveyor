@@ -4,6 +4,7 @@ from typing import List, Dict, Any, Optional, Tuple
 import numpy as np
 import cv2
 
+from app.config.object_priors import OBJECT_PRIORS, DEFAULT_FOCAL_LENGTH_FACTOR
 from app.utils.logging import get_logger
 
 logger = get_logger("processing.depth_scale_calibration")
@@ -20,18 +21,7 @@ class DepthScaleCalibrator:
     """
 
     def __init__(self):
-        # Known object dimensions (in meters)
-        self.object_priors = {
-            "door": {"height": 2.0, "width": 0.9, "confidence": 0.9},
-            "dining table": {"length": 1.8, "width": 0.9, "height": 0.75, "confidence": 0.7},
-            "table": {"length": 1.2, "width": 0.7, "height": 0.75, "confidence": 0.6},
-            "chair": {"height": 0.9, "width": 0.5, "depth": 0.5, "confidence": 0.5},
-            "desk": {"length": 1.5, "width": 0.75, "height": 0.75, "confidence": 0.6},
-            "bed": {"length": 2.0, "width": 1.6, "height": 0.5, "confidence": 0.7},
-            "couch": {"length": 2.1, "width": 0.9, "height": 0.85, "confidence": 0.6},
-            "tv": {"height": 0.7, "width": 1.2, "confidence": 0.4},
-            "refrigerator": {"height": 1.7, "width": 0.7, "depth": 0.7, "confidence": 0.8},
-        }
+        self.object_priors = OBJECT_PRIORS
 
     def calibrate(
         self,
@@ -173,7 +163,7 @@ class DepthScaleCalibrator:
             if hasattr(keyframes[0], 'focal_length') and keyframes[0].focal_length:
                 focal_length_px = keyframes[0].focal_length * image.shape[1] / 36.0
             else:
-                focal_length_px = image.shape[1] * 0.7
+                focal_length_px = image.shape[1] * DEFAULT_FOCAL_LENGTH_FACTOR
 
             # Project bbox to 3D (simple pinhole camera model)
             # Real-world width: width_real = (bbox_width_px * depth) / focal_length

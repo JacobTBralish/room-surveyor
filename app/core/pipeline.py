@@ -14,7 +14,6 @@ from app.processing.depth_estimation import estimate_depth_maps
 from app.processing.reconstruction_3d import reconstruct_3d, generate_point_cloud_from_depth
 from app.processing.object_detection import detect_objects
 from app.processing.room_layout import extract_room_layout
-from app.processing.scale_calibration import calibrate_scale, apply_scale_calibration
 from app.processing.depth_scale_calibration import DepthScaleCalibrator
 from app.processing.depth_scale_estimator import DepthScaleEstimator
 from app.processing.spatial_analysis import analyze_spatial_relationships
@@ -212,30 +211,18 @@ class RoomAnalysisPipeline:
                     progress=75.0
                 )
 
-                # Determine calibration strategy based on what data we have
-                num_colmap_points = len(reconstruction.get('points', []))
                 depth_scale_confidence = depth_scale_result.get('confidence', 0)
 
-                # If depth scale estimation from objects was confident, use it directly
                 if depth_scale_confidence >= 0.6:
                     logger.info(f"Using early depth scale calibration (confidence: {depth_scale_confidence:.2f})")
                     calibration = {
-                        'scale_factor': 1.0,  # Already applied to depth maps
+                        'scale_factor': 1.0,
                         'method': f"object_priors ({depth_scale_result.get('num_objects', 0)} objects)",
                         'confidence': depth_scale_confidence,
                         'reference_object': 'detected_objects'
                     }
-                elif num_colmap_points >= 1000:
-                    # COLMAP succeeded, use standard calibration
-                    logger.info("Using standard scale calibration (COLMAP succeeded)")
-                    calibration = await asyncio.to_thread(
-                        calibrate_scale,
-                        detections,
-                        layout
-                    )
                 else:
-                    # Use depth-based calibration for refinement
-                    logger.info("Using depth-based scale calibration for refinement")
+                    logger.info("Using depth-based scale calibration")
                     depth_calibrator = DepthScaleCalibrator()
                     calibration = await asyncio.to_thread(
                         depth_calibrator.calibrate,
@@ -245,18 +232,16 @@ class RoomAnalysisPipeline:
                         layout
                     )
 
-                # Apply any additional calibration scale (if not already applied via depth scaling)
-                if calibration.get('scale_factor', 1.0) != 1.0:
-                    layout, detections = await asyncio.to_thread(
-                        apply_scale_calibration,
-                        layout,
-                        detections,
-                        calibration
-                    )
-
-                # Merge early depth scale info into calibration for output
-                if depth_scale_result.get('num_objects', 0) > 0:
-                    calibration['depth_scale_details'] = depth_scale_result
+                # Apply calibration scale to layout dimensions and wall bounds
+                scale = calibration.get('scale_factor', 1.0)
+                if scale != 1.0:
+                    logger.info(f"Applying scale factor: {scale:.3f}")
+                    for key in ['width', 'length', 'height']:
+                        if key in layout.get('dimensions', {}):
+                            layout['dimensions'][key] *= scale
+                    for wall in layout.get('walls', []):
+                        for key in wall.get('bounds', {}):
+                            wall['bounds'][key] *= scale
 
             # Stage 8: Spatial Analysis
             logger.info("Stage 8: Spatial Analysis")
