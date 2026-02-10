@@ -1,0 +1,6 @@
+Room Layout
+  Width : 3.17 m  (10.4 ft)
+  Length: 4.22 m  (13.8 ft)
+  Height: 3.05 m  (10.0 ft)
+  Area  : 13.4 m2
+  Walls : 4

@@ -1,0 +1,14 @@
+frame_a  frame_b  matches  status
+0        5            240  GOOD
+5        11           200  GOOD
+11       17           309  GOOD
+17       22           185  GOOD
+22       28           187  GOOD
+28       35           225  GOOD
+35       40           237  GOOD
+40       46           347  GOOD
+46       52           414  GOOD
+52       57           420  GOOD
+57       63           216  GOOD
+
+Good pairs: 11/11

@@ -4,7 +4,14 @@
       "Bash(python3 -m py_compile:*)",
       "Bash(curl:*)",
       "Bash(python3:*)",
-      "Bash(find:*)"
+      "Bash(find:*)",
+      "Bash(ls:*)",
+      "WebSearch",
+      "WebFetch(domain:docs.ultralytics.com)",
+      "WebFetch(domain:github.com)",
+      "Bash(source:*)",
+      "Bash(pip show:*)",
+      "Bash(python debug_pipeline.py:*)"
     ]
   }
 }

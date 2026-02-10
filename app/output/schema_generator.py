@@ -63,12 +63,17 @@ def generate_output_schema(
     # Generate spatial relationships
     relationships = generate_relationships(spatial_analysis)
 
+    # Count distinct passes from detections
+    pass_ids = {det.get('pass_id', 0) for det in detections}
+    num_passes = len(pass_ids) if pass_ids else 1
+
     # Generate metadata
     metadata = generate_metadata(
         mode=mode,
         calibration=calibration,
         processing_time=processing_time,
-        num_frames=num_frames
+        num_frames=num_frames,
+        num_passes=num_passes
     )
 
     result = RoomAnalysisResult(
@@ -338,7 +343,8 @@ def generate_metadata(
     mode: str,
     calibration: Dict[str, Any],
     processing_time: float,
-    num_frames: int
+    num_frames: int,
+    num_passes: int = 1
 ) -> ProcessingMetadata:
     """Generate processing metadata"""
     models_used = [
@@ -384,6 +390,7 @@ def generate_metadata(
         mode=mode,
         processingTimeSeconds=processing_time,
         inputFramesUsed=num_frames,
+        inputPasses=num_passes,
         modelsUsed=models_used,
         calibrationMethod=calib_method,
         warnings=warnings

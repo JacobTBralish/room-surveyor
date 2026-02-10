@@ -1,0 +1,35 @@
+det_id            class              confidence  merge_count
+det_0             chair                   0.930  1
+det_1             chair                   0.882  1
+det_2             chair                   0.873  1
+det_3             chair                   0.846  1
+det_4             chair                   0.811  1
+det_5             dining table            0.930  1
+det_6             dining table            0.837  1
+det_7             dining table            0.835  1
+det_8             dining table            0.723  1
+det_9             dining table            0.576  1
+det_10            laptop                  0.623  1
+det_11            tv                      0.748  1
+det_12            tv                      0.575  1
+det_13            bottle                  0.573  1
+det_14            chair                   0.932  1
+det_15            chair                   0.902  1
+det_16            chair                   0.884  1
+det_17            chair                   0.876  1
+det_18            chair                   0.854  1
+det_19            chair                   0.853  1
+det_20            chair                   0.850  1
+det_21            chair                   0.845  1
+det_22            chair                   0.843  1
+det_23            chair                   0.697  1
+det_24            chair                   0.546  1
+det_25            dining table            0.953  1
+det_26            dining table            0.937  1
+det_27            dining table            0.893  1
+det_28            dining table            0.643  1
+det_29            dining table            0.625  1
+det_30            book                    0.712  1
+det_31            laptop                  0.646  1
+det_32            tv                      0.709  1
+det_33            bottle                  0.583  1

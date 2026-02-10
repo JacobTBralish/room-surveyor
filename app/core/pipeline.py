@@ -312,16 +312,31 @@ class RoomAnalysisPipeline:
                 )
 
         elif request.inputType == "video":
-            # Process video
-            keyframes = await asyncio.to_thread(
-                process_video,
-                video_data=request.video.data,
-                video_format=request.video.format,
-                frame_interval=self.settings.processing.video.frame_interval,
-                max_frames=self.settings.processing.video.max_frames,
-                target_keyframes=self.mode_config.keyframe_count,
-                min_quality=30.0
-            )
+            # Support single video or multi-pass videos
+            video_inputs = []
+            if request.videos:
+                video_inputs = list(enumerate(request.videos))
+            elif request.video:
+                video_inputs = [(0, request.video)]
+
+            all_keyframes = []
+            for pass_idx, vid in video_inputs:
+                pass_keyframes = await asyncio.to_thread(
+                    process_video,
+                    video_data=vid.data,
+                    video_format=vid.format,
+                    frame_interval=self.settings.processing.video.frame_interval,
+                    max_frames=self.settings.processing.video.max_frames,
+                    target_keyframes=self.mode_config.keyframe_count,
+                    min_quality=30.0
+                )
+                # Tag each keyframe with its pass
+                for kf in pass_keyframes:
+                    kf.metadata = kf.metadata or {}
+                    kf.metadata['pass_id'] = vid.pass_id if vid.pass_id is not None else pass_idx
+                all_keyframes.extend(pass_keyframes)
+
+            keyframes = all_keyframes
 
         else:
             raise ValueError(f"Unknown input type: {request.inputType}")

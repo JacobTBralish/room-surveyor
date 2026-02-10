@@ -18,6 +18,7 @@ class VideoInput(BaseModel):
     """Input video data"""
     data: str = Field(..., description="Base64 encoded video data")
     format: str = Field(..., description="Video format (mp4, avi, etc.)")
+    pass_id: Optional[int] = Field(None, description="Pass identifier (0=level, 1=tilted down)")
 
 
 class ReferenceMeasurement(BaseModel):
@@ -35,6 +36,9 @@ class AnalysisRequest(BaseModel):
     inputType: Literal["images", "video"] = Field(..., description="Input type")
     images: Optional[List[ImageInput]] = Field(None, description="Input images (4-20)")
     video: Optional[VideoInput] = Field(None, description="Input video (15-30 seconds)")
+    videos: Optional[List[VideoInput]] = Field(
+        None, description="Multi-pass videos (e.g. level + tilted for full coverage)"
+    )
     references: Optional[List[ReferenceMeasurement]] = Field(
         None, description="Known room measurements for scale calibration (1-3)"
     )
@@ -126,6 +130,7 @@ class ProcessingMetadata(BaseModel):
     mode: str = Field(..., description="Processing mode used")
     processingTimeSeconds: float = Field(..., description="Total processing time")
     inputFramesUsed: int = Field(..., description="Number of frames used")
+    inputPasses: int = Field(1, description="Number of video passes used (1=single, 2=two-pass)")
     modelsUsed: List[str] = Field(..., description="Models used")
     calibrationMethod: Optional[str] = Field(None, description="Scale calibration method")
     warnings: List[str] = Field(default_factory=list, description="Processing warnings")

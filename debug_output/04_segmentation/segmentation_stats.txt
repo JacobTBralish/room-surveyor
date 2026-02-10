@@ -1,0 +1,35 @@
+det_id            class              mask_area  seg_score
+det_0             chair                    7767  0.982
+det_1             chair                   25526  0.991
+det_2             chair                   21200  0.981
+det_3             chair                   24306  0.950
+det_4             chair                   18570  0.978
+det_5             dining table           208044  0.991
+det_6             dining table           246270  0.990
+det_7             dining table           190943  0.996
+det_8             dining table           174817  0.988
+det_9             dining table           245793  0.984
+det_10            laptop                  19712  0.973
+det_11            tv                      77417  0.964
+det_12            tv                     340332  0.919
+det_13            bottle                   2867  0.942
+det_14            chair                   23411  0.981
+det_15            chair                   28839  0.974
+det_16            chair                  146917  0.928
+det_17            chair                   30548  0.982
+det_18            chair                   23878  0.969
+det_19            chair                   16456  0.987
+det_20            chair                  118440  0.851
+det_21            chair                   18759  0.972
+det_22            chair                   35065  0.979
+det_23            chair                  129568  0.949
+det_24            chair                  189014  0.939
+det_25            dining table           511940  0.967
+det_26            dining table           401980  0.986
+det_27            dining table           528197  0.979
+det_28            dining table           186760  0.990
+det_29            dining table           361657  0.989
+det_30            book                    10309  0.971
+det_31            laptop                  54192  0.990
+det_32            tv                      56311  0.982
+det_33            bottle                   3371  0.916

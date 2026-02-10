@@ -29,7 +29,7 @@ def analyze_spatial_relationships(
 
     # Deduplicate same-class objects with similar 3D positions
     object_positions, detections = deduplicate_by_position(
-        object_positions, detections, distance_threshold=1.0
+        object_positions, detections, distance_threshold=0.5
     )
 
     # Identify object relationships (adjacent, on, near, etc.)

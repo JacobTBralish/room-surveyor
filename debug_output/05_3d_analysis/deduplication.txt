@@ -1,0 +1,24 @@
+Before: 34
+After : 19
+Removed: 15
+
+Kept objects:
+  det_0  chair  conf=0.93
+  det_1  chair  conf=0.88
+  det_2  chair  conf=0.87
+  det_3  chair  conf=0.85
+  det_5  dining table  conf=0.93
+  det_10  laptop  conf=0.62
+  det_11  tv  conf=0.75
+  det_12  tv  conf=0.57
+  det_13  bottle  conf=0.57
+  det_14  chair  conf=0.93
+  det_15  chair  conf=0.90
+  det_16  chair  conf=0.88
+  det_21  chair  conf=0.84
+  det_25  dining table  conf=0.95
+  det_28  dining table  conf=0.64
+  det_30  book  conf=0.71
+  det_31  laptop  conf=0.65
+  det_32  tv  conf=0.71
+  det_33  bottle  conf=0.58

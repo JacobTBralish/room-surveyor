@@ -1,0 +1,83 @@
+============================================================
+RoomSurveyor Debug Pipeline
+============================================================
+Input : ./test_images/huddle 10 portrait tilt/huddle 10 non tilt portrait.mp4
+Output: debug_output_single
+Mode  : standard
+Passes: 1
+
+--- Stage 1: Load Input & Keyframe Selection ---
+  Pass 0: 31.8s, 30fps -> auto interval 0.50s (120 max frames covers full duration)
+  Pass 0: 69 frames from ./test_images/huddle 10 portrait tilt/huddle 10 non tilt portrait.mp4
+  Pass 0: 68 usable / 69 total, picked 12 evenly spaced
+  69 total frames -> 12 keyframes  (1.04s)
+
+--- Stage 1b: Coverage & Stitch Test ---
+  Coverage strip pass 0: 12 frames, 804x300px
+  Stitching pass 0: 12 keyframes (downscaled to 640px)...
+    Pass 0 stitch: OK
+    Panorama size: 671x584
+  Stitched 1/1 passes successfully
+
+  Pairwise overlap (ORB features):
+    Frame 0 <-> 5: 240 matches (GOOD)
+    Frame 5 <-> 11: 200 matches (GOOD)
+    Frame 11 <-> 17: 309 matches (GOOD)
+    Frame 17 <-> 22: 185 matches (GOOD)
+    Frame 22 <-> 28: 187 matches (GOOD)
+    Frame 28 <-> 35: 225 matches (GOOD)
+    Frame 35 <-> 40: 237 matches (GOOD)
+    Frame 40 <-> 46: 347 matches (GOOD)
+    Frame 46 <-> 52: 414 matches (GOOD)
+    Frame 52 <-> 57: 420 matches (GOOD)
+    Frame 57 <-> 63: 216 matches (GOOD)
+
+  Overlap summary: 11/11 pairs have good overlap (100%)
+  (0.45s)
+
+--- Stage 2: Depth Estimation ---
+  12 depth maps  (5.12s)
+
+--- Stage 3: Object Detection ---
+  Tracking dedup: 21 unique objects  (1.18s)
+
+--- Stage 4: Segmentation (skipped — no masks) ---
+
+--- Stage 5: Depth Scale Refinement ---
+  Applying scale 0.894 (conf 0.74)
+  (0.33s)
+
+--- Stage 6: Point Cloud & Room Layout ---
+  Room: 3.17 x 4.29 x 5.78 m
+        10.4 x 14.1 x 19.0 ft
+  (9.77s)
+
+--- Stage 7: Scale Calibration ---
+  Applied reference: length=4.2672m, width=3.048m, height=3.048m
+  Final dims: 3.10 x 4.19 x 3.05 m
+
+--- Stage 8: Spatial Analysis ---
+  Dedup: 21 -> 17 objects  (0.00s)
+
+--- Stage 9: Generate Output ---
+
+============================================================
+PIPELINE COMPLETE
+============================================================
+Total time: 19.13s
+
+Stage timings:
+  01_keyframes           1.04s
+  01b_stitch             0.45s
+  02_depth               5.12s
+  03_detections          1.18s
+  05_scale               0.33s
+  06_layout              9.77s
+  07_calibration         0.00s
+  08_spatial             0.00s
+  09_output              0.00s
+
+Passes: 1
+Room: 3.10 x 4.19 x 3.05 m
+Objects: 17
+Output: /home/jacob/code/RoomSurveyor/debug_output_single

@@ -1,3 +1,34 @@
+# Changes: Per-Frame YOLO + Panorama-Space Dedup + Keyframe Fix
+
+## Fix 11: Per-frame YOLO with panorama-space deduplication [HIGH]
+
+Running YOLO on a letterboxed panorama (12000x1080 → 640x640) loses resolution and
+misses small objects. Instead, run YOLO per-frame at full resolution for best recall,
+then use the panorama only as a coordinate space for deduplication.
+
+### `app/processing/object_detection.py`
+- Added `deduplicate_via_panorama()` — computes ORB-based homographies from each
+  downscaled frame to the panorama, projects per-frame bbox centers into panorama
+  space, clusters same-class detections by proximity, keeps highest-confidence per cluster
+- Added `_compute_homographies()` — ORB (2000 features) + BFMatcher + RANSAC homography
+- Added `_project_point()` / `_project_bbox()` — perspective transform helpers
+- `detect_objects_panoramic()` kept for reference but marked as legacy
+- Updated module docstring to document detection strategy
+
+### `debug_pipeline.py`
+- Stage 3 now uses `deduplicate_via_panorama()` instead of `detect_objects_panoramic()`
+- Per-frame YOLO always runs at full resolution; panorama used only for dedup
+- Panorama visualization uses homography-projected bboxes
+
+## Fix 12: Keyframe count per pass [MEDIUM]
+
+### `debug_pipeline.py` (line 235)
+- Changed from `max(6, target_keyframes // num_passes)` to `target_keyframes` per pass
+- Each pass is a full 360-degree sweep and needs full angular coverage
+- 6 keyframes per sweep = one every 60 degrees = too sparse for reliable detection
+
+---
+
 # Changes: Metric Depth Model + 3D Object Sizing + Focal Length Consistency
 
 ## Fix 1: Swap to Metric Depth Model [CRITICAL]

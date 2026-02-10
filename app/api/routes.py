@@ -52,8 +52,10 @@ async def create_analysis(
             if len(request.images) > 20:
                 raise InvalidInputError("Maximum 20 images allowed")
         elif request.inputType == "video":
-            if not request.video:
-                raise InvalidInputError("Video data is required")
+            if not request.video and not request.videos:
+                raise InvalidInputError("Video data is required (provide 'video' or 'videos')")
+            if request.videos and len(request.videos) > 4:
+                raise InvalidInputError("Maximum 4 video passes allowed")
         else:
             raise InvalidInputError(f"Invalid input type: {request.inputType}")
 

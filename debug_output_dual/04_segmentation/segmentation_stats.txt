@@ -1,0 +1,47 @@
+det_id            class              mask_area  seg_score
+det_0             chair                   24306  0.950
+det_1             chair                   18570  0.978
+det_2             dining table           208044  0.991
+det_3             laptop                  19712  0.973
+det_4             chair                    7767  0.982
+det_5             chair                   21674  0.968
+det_6             chair                   38555  0.000
+det_7             tv                      25608  0.740
+det_8             tv                      47656  0.902
+det_9             laptop                 139562  0.001
+det_10            tv                     340332  0.919
+det_11            tv                      77417  0.964
+det_12            book                     9418  0.739
+det_13            tv                     281098  0.931
+det_14            dining table           111343  0.976
+det_15            bottle                   2867  0.942
+det_16            chair                   25526  0.991
+det_17            dining table           245793  0.984
+det_18            dining table           246270  0.990
+det_19            cell phone              94592  0.016
+det_20            chair                   61126  0.422
+det_21            chair                   23878  0.969
+det_22            chair                   30548  0.982
+det_23            dining table           511940  0.967
+det_24            cell phone              40016  0.003
+det_25            chair                   23411  0.981
+det_26            chair                    6645  0.325
+det_27            chair                  129568  0.949
+det_28            chair                   49582  0.546
+det_29            toilet                   4748  0.969
+det_30            refrigerator           432594  0.958
+det_31            cup                      1608  0.427
+det_32            book                    10309  0.971
+det_33            chair                  146917  0.928
+det_34            laptop                  54192  0.990
+det_35            dining table           186760  0.990
+det_36            tv                      56311  0.982
+det_37            dining table           528197  0.979
+det_38            bottle                   3371  0.916
+det_39            chair                   35065  0.979
+det_40            bottle                   1877  0.799
+det_41            chair                   28839  0.974
+det_42            chair                   12484  0.981
+det_43            cell phone              78458  0.001
+det_44            dining table           558263  0.983
+det_45            mouse                    1574  0.366

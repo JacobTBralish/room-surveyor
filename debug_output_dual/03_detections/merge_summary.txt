@@ -1,0 +1,47 @@
+det_id            class              confidence  frame
+det_0             chair                   0.846  0
+det_1             chair                   0.811  0
+det_2             dining table            0.930  1
+det_3             laptop                  0.623  0
+det_4             chair                   0.930  1
+det_5             chair                   0.544  4
+det_6             chair                   0.592  5
+det_7             tv                      0.666  7
+det_8             tv                      0.685  7
+det_9             laptop                  0.650  7
+det_10            tv                      0.575  8
+det_11            tv                      0.748  10
+det_12            book                    0.575  8
+det_13            tv                      0.515  9
+det_14            dining table            0.565  9
+det_15            bottle                  0.573  10
+det_16            chair                   0.882  10
+det_17            dining table            0.576  10
+det_18            dining table            0.837  11
+det_19            cell phone              0.617  11
+det_20            chair                   0.911  11
+det_21            chair                   0.854  12
+det_22            chair                   0.876  13
+det_23            dining table            0.953  13
+det_24            cell phone              0.560  13
+det_25            chair                   0.932  14
+det_26            chair                   0.910  14
+det_27            chair                   0.697  16
+det_28            chair                   0.723  17
+det_29            toilet                  0.548  17
+det_30            refrigerator            0.560  18
+det_31            cup                     0.576  19
+det_32            book                    0.712  20
+det_33            chair                   0.884  21
+det_34            laptop                  0.646  20
+det_35            dining table            0.643  20
+det_36            tv                      0.709  21
+det_37            dining table            0.893  22
+det_38            bottle                  0.583  21
+det_39            chair                   0.843  22
+det_40            bottle                  0.617  21
+det_41            chair                   0.902  23
+det_42            chair                   0.758  23
+det_43            cell phone              0.770  23
+det_44            dining table            0.937  23
+det_45            mouse                   0.531  23

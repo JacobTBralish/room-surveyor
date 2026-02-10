@@ -41,7 +41,7 @@ def decode_base64_video(video_data: str, video_format: str) -> bytes:
 def extract_frames_decord(
     video_bytes: bytes,
     frame_interval: float = 0.5,
-    max_frames: int = 30
+    max_frames: int = 120
 ) -> List[np.ndarray]:
     """
     Extract frames from video using decord
@@ -107,7 +107,7 @@ def extract_frames_decord(
 def extract_frames_ffmpeg(
     video_bytes: bytes,
     frame_interval: float = 0.5,
-    max_frames: int = 30
+    max_frames: int = 120
 ) -> List[np.ndarray]:
     """
     Extract frames from video using ffmpeg
@@ -187,7 +187,7 @@ def process_video(
     video_data: str,
     video_format: str,
     frame_interval: float = 0.5,
-    max_frames: int = 30,
+    max_frames: int = 120,
     target_keyframes: int = 12,
     min_quality: float = 30.0
 ) -> List[KeyFrame]:
@@ -211,6 +211,26 @@ def process_video(
     """
     # Decode video
     video_bytes = decode_base64_video(video_data, video_format)
+
+    # Auto-adjust frame_interval to cover the full video duration
+    try:
+        import tempfile
+        import decord
+        with tempfile.NamedTemporaryFile(suffix='.mp4', delete=False) as tmp:
+            tmp.write(video_bytes)
+            tmp_path = tmp.name
+        vr = decord.VideoReader(tmp_path, ctx=decord.cpu(0))
+        fps = vr.get_avg_fps()
+        duration = len(vr) / fps if fps > 0 else 0
+        Path(tmp_path).unlink(missing_ok=True)
+        if duration > 0:
+            auto_interval = max(0.5, duration / max_frames)
+            if auto_interval > frame_interval:
+                logger.info(f"Auto frame interval: {auto_interval:.2f}s "
+                            f"(video {duration:.1f}s, max_frames={max_frames})")
+                frame_interval = auto_interval
+    except Exception:
+        pass  # keep original frame_interval on probe failure
 
     # Extract frames
     frames = extract_frames_decord(video_bytes, frame_interval, max_frames)

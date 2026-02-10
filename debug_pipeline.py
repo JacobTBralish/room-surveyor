@@ -7,6 +7,7 @@ Usage:
     python debug_pipeline.py ./room_video.mp4 -o debug_output/
     python debug_pipeline.py ./test_images/ -o debug_output/
     python debug_pipeline.py ./room_video.mp4 -o debug_output/ --ref length=3.8
+    python debug_pipeline.py ./level.mp4 --input2 ./tilted.mp4 -o debug_output/
 """
 
 import argparse
@@ -111,7 +112,11 @@ def run_debug_pipeline(
     frame_interval: float = 0.0,
     references: Optional[Dict[str, float]] = None,
     skip_segmentation: bool = False,
+    input2_path: Optional[str] = None,
 ):
+    from app.utils.logging import setup_logging
+    setup_logging("INFO")
+
     from app.config import get_settings
     from app.preprocessing.quality import assess_image_quality
     from app.preprocessing.keyframe import KeyFrame, select_keyframes
@@ -147,12 +152,17 @@ def run_debug_pipeline(
 
     pipeline_start = _ts()
 
+    num_passes = 2 if input2_path else 1
+
     log("=" * 60)
     log("RoomSurveyor Debug Pipeline")
     log("=" * 60)
     log(f"Input : {input_path}")
+    if input2_path:
+        log(f"Input2: {input2_path}")
     log(f"Output: {output_dir}")
     log(f"Mode  : {mode}")
+    log(f"Passes: {num_passes}")
     log("")
 
     # -----------------------------------------------------------------------
@@ -161,71 +171,94 @@ def run_debug_pipeline(
     log("--- Stage 1: Load Input & Keyframe Selection ---")
     t0 = _ts()
 
-    # Auto-compute frame interval to cover the full video if not specified
-    if frame_interval <= 0:
-        # Probe video duration to auto-set interval
-        p = Path(input_path)
+    def _auto_interval(path_str, max_fr, default_interval):
+        """Probe video duration and compute interval to cover full video.
+        Returns (interval, duration, fps) tuple."""
+        p = Path(path_str)
         if p.is_file() and p.suffix.lower() in {'.mp4', '.avi', '.mov', '.mkv', '.webm'}:
             cap = cv2.VideoCapture(str(p))
             fps = cap.get(cv2.CAP_PROP_FPS) or 30
             total_video_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
             duration = total_video_frames / fps if fps > 0 else 0
             cap.release()
-            # Set interval so max_frames covers the full video
-            frame_interval = max(0.5, duration / max_frames) if duration > 0 else 0.5
-            log(f"  Video: {duration:.1f}s, {fps:.0f}fps -> auto interval {frame_interval:.2f}s "
+            if duration > 0:
+                interval = max(0.5, duration / max_fr)
+                return interval, duration, fps
+        return default_interval, 0, 30
+
+    # Load frames from each pass
+    pass_frames: List[List[np.ndarray]] = []
+    input_paths = [input_path] + ([input2_path] if input2_path else [])
+
+    for pass_idx, inp in enumerate(input_paths):
+        fi = frame_interval
+        if fi <= 0:
+            fi, dur, fps = _auto_interval(inp, max_frames, settings.processing.video.frame_interval)
+            log(f"  Pass {pass_idx}: {dur:.1f}s, {fps:.0f}fps -> auto interval {fi:.2f}s "
                 f"({max_frames} max frames covers full duration)")
         else:
-            frame_interval = settings.processing.video.frame_interval
+            dur = 0
+        frames = load_input(inp, max_frames, fi)
+        pass_frames.append(frames)
+        log(f"  Pass {pass_idx}: {len(frames)} frames from {inp}")
 
-    frames = load_input(input_path, max_frames, frame_interval)
-
-    # Build KeyFrame objects with quality assessment
+    # Build KeyFrame objects with quality assessment, tagged by pass_id
     all_keyframes: List[KeyFrame] = []
-    quality_rows: List[str] = ["frame_id  quality  blur     brightness  contrast  selected"]
+    quality_rows: List[str] = ["frame_id  pass  quality  blur     brightness  contrast  selected"]
+    global_frame_id = 0
 
-    for idx, frame in enumerate(frames):
-        qi = assess_image_quality(frame)
-        kf = KeyFrame(
-            image=frame,
-            frame_id=idx,
-            quality_score=qi["quality_score"],
-            metadata={
-                "blur_score": qi["blur_score"],
-                "brightness": qi["brightness"],
-                "contrast": qi["contrast"],
-            },
-        )
-        all_keyframes.append(kf)
+    for pass_idx, frames in enumerate(pass_frames):
+        for frame in frames:
+            qi = assess_image_quality(frame)
+            kf = KeyFrame(
+                image=frame,
+                frame_id=global_frame_id,
+                quality_score=qi["quality_score"],
+                metadata={
+                    "blur_score": qi["blur_score"],
+                    "brightness": qi["brightness"],
+                    "contrast": qi["contrast"],
+                    "pass_id": pass_idx,
+                },
+            )
+            all_keyframes.append(kf)
+            global_frame_id += 1
 
-    # Select keyframes — use uniform temporal spacing for rotate-in-place videos
-    # to guarantee full angular coverage, then reject only severely blurry frames.
-    min_blur_quality = 20.0  # only reject truly unusable frames
-    usable = [kf for kf in all_keyframes if kf.quality_score >= min_blur_quality]
-    if not usable:
-        usable = all_keyframes  # nothing meets threshold, use everything
+    # Select keyframes per pass — uniform temporal spacing within each pass
+    min_blur_quality = 20.0
+    selected: List[KeyFrame] = []
 
-    if len(usable) <= target_keyframes:
-        selected = usable
-    else:
-        # Pick evenly spaced indices across the usable frames (temporal = angular)
-        step = len(usable) / target_keyframes
-        selected = [usable[int(i * step)] for i in range(target_keyframes)]
+    for pass_idx in range(num_passes):
+        pass_kfs = [kf for kf in all_keyframes if (kf.metadata or {}).get('pass_id') == pass_idx]
+        usable = [kf for kf in pass_kfs if kf.quality_score >= min_blur_quality]
+        if not usable:
+            usable = pass_kfs
+
+        # Each pass is a full 360-degree sweep — give it full keyframe count
+        pass_target = target_keyframes
+
+        if len(usable) <= pass_target:
+            pass_selected = usable
+        else:
+            step = len(usable) / pass_target
+            pass_selected = [usable[int(i * step)] for i in range(pass_target)]
+        selected.extend(pass_selected)
+        log(f"  Pass {pass_idx}: {len(usable)} usable / {len(pass_kfs)} total, "
+            f"picked {len(pass_selected)} evenly spaced")
 
     selected_ids = {kf.frame_id for kf in selected}
-    log(f"  Keyframe selection: {len(usable)} usable / {len(all_keyframes)} total, "
-        f"picked {len(selected)} evenly spaced")
 
     for kf in all_keyframes:
         sel = "YES" if kf.frame_id in selected_ids else "no"
         m = kf.metadata or {}
         quality_rows.append(
-            f"{kf.frame_id:<10}{kf.quality_score:>7.1f}  {m.get('blur_score', 0):>7.1f}  "
+            f"{kf.frame_id:<10}{m.get('pass_id', 0):<6}{kf.quality_score:>7.1f}  {m.get('blur_score', 0):>7.1f}  "
             f"{m.get('brightness', 0):>10.1f}  {m.get('contrast', 0):>8.1f}  {sel}"
         )
 
+    total_frames = sum(len(pf) for pf in pass_frames)
     stage_times["01_keyframes"] = _elapsed(t0)
-    log(f"  {len(frames)} total frames -> {len(selected)} keyframes  ({stage_times['01_keyframes']:.2f}s)")
+    log(f"  {total_frames} total frames -> {len(selected)} keyframes  ({stage_times['01_keyframes']:.2f}s)")
 
     # Save keyframe visualizations
     d1 = out / "01_keyframes"
@@ -238,12 +271,15 @@ def run_debug_pipeline(
 
     # Keyframe grid — selected in color, rejected dimmed
     grid_imgs = []
+    pass_colors = [(0, 255, 0), (0, 200, 255)]  # green for pass 0, yellow for pass 1
     for kf in all_keyframes:
         thumb = kf.image.copy()
         if kf.frame_id not in selected_ids:
             thumb = (thumb * 0.35).astype(np.uint8)
-        label = f"#{kf.frame_id} q={kf.quality_score:.0f}"
-        cv2.putText(thumb, label, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2)
+        pid = (kf.metadata or {}).get('pass_id', 0)
+        label = f"P{pid}#{kf.frame_id} q={kf.quality_score:.0f}"
+        color = pass_colors[pid % len(pass_colors)]
+        cv2.putText(thumb, label, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, color, 2)
         grid_imgs.append(thumb)
     if grid_imgs:
         cv2.imwrite(str(d1 / "keyframe_grid.jpg"), _make_grid(grid_imgs))
@@ -260,28 +296,46 @@ def run_debug_pipeline(
     d1b = out / "01b_stitch_test"
     d1b.mkdir()
 
+    # These will be used by Stage 3 for panorama-space dedup
+    pano_by_pass: Dict[int, Any] = {}   # pass_id → panorama image
+    pano_ok = False
+
     sorted_kfs = sorted(keyframes, key=lambda kf: kf.frame_id)
 
-    # Always create a coverage strip — center crop of each keyframe side by side
+    # Build coverage strip per pass, then stack vertically
     strip_h = 300
-    strips = []
+    pass_strips = {}
     for kf in sorted_kfs:
+        pid = (kf.metadata or {}).get('pass_id', 0)
         h_img, w_img = kf.image.shape[:2]
-        # Take center 40% horizontal crop to show unique content per frame
         crop_w = int(w_img * 0.4)
         x_start = (w_img - crop_w) // 2
         crop = kf.image[:, x_start:x_start + crop_w]
         crop_resized = cv2.resize(crop, (int(crop_w * strip_h / h_img), strip_h))
-        # Label with frame ID
-        cv2.putText(crop_resized, f"#{kf.frame_id}", (4, 20),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 1)
-        strips.append(crop_resized)
-    if strips:
-        coverage_strip = np.hstack(strips)
-        cv2.imwrite(str(d1b / "coverage_strip.jpg"), coverage_strip)
-        log(f"  Coverage strip: {len(strips)} frames, {coverage_strip.shape[1]}x{coverage_strip.shape[0]}px")
+        color = pass_colors[pid % len(pass_colors)]
+        cv2.putText(crop_resized, f"P{pid}#{kf.frame_id}", (4, 20),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 1)
+        pass_strips.setdefault(pid, []).append(crop_resized)
 
-    # Attempt panorama stitch with downscaled images (faster, avoids LAPACK issues)
+    coverage_rows = []
+    for pid in sorted(pass_strips):
+        row = np.hstack(pass_strips[pid])
+        coverage_rows.append(row)
+        log(f"  Coverage strip pass {pid}: {len(pass_strips[pid])} frames, {row.shape[1]}x{row.shape[0]}px")
+
+    if coverage_rows:
+        # Pad rows to same width for vstack
+        max_w = max(r.shape[1] for r in coverage_rows)
+        padded = []
+        for row in coverage_rows:
+            if row.shape[1] < max_w:
+                pad = np.zeros((row.shape[0], max_w - row.shape[1], 3), dtype=np.uint8)
+                row = np.hstack([row, pad])
+            padded.append(row)
+        coverage_strip = np.vstack(padded)
+        cv2.imwrite(str(d1b / "coverage_strip.jpg"), coverage_strip)
+
+    # Attempt panorama stitch per pass (faster, avoids cross-angle failures)
     stitch_size = 640  # max dimension for stitching
     def _downscale(img, max_dim):
         h, w = img.shape[:2]
@@ -290,24 +344,40 @@ def run_debug_pipeline(
         scale = max_dim / max(h, w)
         return cv2.resize(img, (int(w * scale), int(h * scale)))
 
-    log(f"  Stitching {len(sorted_kfs)} keyframes (downscaled to {stitch_size}px)...")
-    small_imgs = [_downscale(kf.image, stitch_size) for kf in sorted_kfs]
-    stitcher = cv2.Stitcher_create(cv2.Stitcher_PANORAMA)
-    status, pano = stitcher.stitch(small_imgs)
     status_names = {
         cv2.Stitcher_OK: "OK",
         cv2.Stitcher_ERR_NEED_MORE_IMGS: "NEED_MORE_IMAGES",
         cv2.Stitcher_ERR_HOMOGRAPHY_EST_FAIL: "HOMOGRAPHY_FAIL",
         cv2.Stitcher_ERR_CAMERA_PARAMS_ADJUST_FAIL: "CAMERA_PARAMS_FAIL",
     }
-    status_str = status_names.get(status, f"UNKNOWN({status})")
-    log(f"    Stitch result: {status_str}")
-    if status == cv2.Stitcher_OK:
-        cv2.imwrite(str(d1b / "panorama.jpg"), pano)
-        ph, pw = pano.shape[:2]
-        log(f"    Panorama size: {pw}x{ph}")
+
+    # Group keyframes by pass for independent stitching
+    pass_kf_groups: Dict[int, List[Any]] = {}
+    for kf in sorted_kfs:
+        pid = (kf.metadata or {}).get('pass_id', 0)
+        pass_kf_groups.setdefault(pid, []).append(kf)
+
+    for pid in sorted(pass_kf_groups):
+        pass_kfs = pass_kf_groups[pid]
+        log(f"  Stitching pass {pid}: {len(pass_kfs)} keyframes (downscaled to {stitch_size}px)...")
+        small_imgs = [_downscale(kf.image, stitch_size) for kf in pass_kfs]
+        stitcher = cv2.Stitcher_create(cv2.Stitcher_PANORAMA)
+        status, pano = stitcher.stitch(small_imgs)
+        status_str = status_names.get(status, f"UNKNOWN({status})")
+        log(f"    Pass {pid} stitch: {status_str}")
+        if status == cv2.Stitcher_OK:
+            ph, pw = pano.shape[:2]
+            log(f"    Panorama size: {pw}x{ph}")
+            pano_by_pass[pid] = pano
+            cv2.imwrite(str(d1b / f"panorama_pass{pid}.jpg"), pano)
+        else:
+            log(f"    Pass {pid} stitch failed")
+
+    pano_ok = len(pano_by_pass) > 0
+    if pano_ok:
+        log(f"  Stitched {len(pano_by_pass)}/{len(pass_kf_groups)} passes successfully")
     else:
-        log(f"    Stitch failed — see coverage_strip.jpg for frame-by-frame view")
+        log(f"  All stitches failed — see coverage_strip.jpg for frame-by-frame view")
 
     # Pairwise overlap analysis
     log("\n  Pairwise overlap (ORB features):")
@@ -373,44 +443,59 @@ def run_debug_pipeline(
     _save_text(d2 / "depth_stats.txt", "\n".join(depth_stats_lines))
 
     # -----------------------------------------------------------------------
-    # Stage 3 — Object Detection
+    # Stage 3 — Object Detection (YOLO tracking-based dedup)
     # -----------------------------------------------------------------------
     log("\n--- Stage 3: Object Detection ---")
     t0 = _ts()
-    merged_detections, per_frame_detections = detect_objects(
+
+    # Build all_frames dict for dense tracking — YOLO tracking runs on all
+    # extracted frames (~6deg apart) for accurate ID assignment, but only
+    # emits detections from keyframe-aligned frames.
+    all_frames_dict = {i: frames for i, frames in enumerate(pass_frames)}
+
+    merged_detections = detect_objects(
         keyframes,
         use_segmentation=not skip_segmentation,
-        return_per_frame=True,
+        all_frames=all_frames_dict,
     )
     stage_times["03_detections"] = _elapsed(t0)
-    log(f"  {sum(len(fd) for fd in per_frame_detections)} per-frame -> {len(merged_detections)} merged  ({stage_times['03_detections']:.2f}s)")
+    log(f"  IoU merge: {len(merged_detections)} unique objects  "
+        f"({stage_times['03_detections']:.2f}s)")
 
     d3 = out / "03_detections"
     d3.mkdir()
 
-    # Per-frame detection images
-    for kf, frame_dets in zip(keyframes, per_frame_detections):
-        if frame_dets:
-            cmap = build_class_color_map(frame_dets)
-            vis = draw_detections(kf.image, frame_dets, cmap)
-        else:
-            vis = kf.image.copy()
-        cv2.imwrite(str(d3 / f"frame_{kf.frame_id:02d}_detections.jpg"), vis)
-
-    # Merged detections on first keyframe
+    # Visualize detections grouped by source frame
     if merged_detections and keyframes:
         cmap = build_class_color_map(merged_detections)
-        extra = {}
+        kf_by_idx = {i: kf for i, kf in enumerate(keyframes)}
+
+        merged_by_frame: Dict[int, List[Dict[str, Any]]] = {}
         for det in merged_detections:
-            mc = det.get("merge_count", 1)
-            extra[det.get("id", "")] = f"x{mc}"
-        vis = draw_detections(keyframes[0].image, merged_detections, cmap, show_id=True, label_extra=extra)
+            fidx = det.get("frame_idx", 0)
+            merged_by_frame.setdefault(fidx, []).append(det)
+
+        for fidx in sorted(merged_by_frame):
+            kf = kf_by_idx.get(fidx)
+            if kf is None:
+                continue
+            frame_dets = merged_by_frame[fidx]
+            vis = draw_detections(kf.image, frame_dets, cmap, show_id=True)
+            cv2.imwrite(str(d3 / f"frame_{fidx:02d}_detections.jpg"), vis)
+
+        # Overview: frame with the most detections, with legend of all
+        best_fidx = max(merged_by_frame, key=lambda k: len(merged_by_frame[k]))
+        best_kf = kf_by_idx.get(best_fidx, keyframes[0])
+        vis = draw_objects_3d_with_legend(
+            best_kf.image, merged_by_frame[best_fidx], cmap, legend_detections=merged_detections
+        )
         cv2.imwrite(str(d3 / "merged_detections.jpg"), vis)
 
-    merge_lines = ["det_id            class              confidence  merge_count"]
+    merge_lines = ["det_id            class              confidence  frame"]
     for det in merged_detections:
         merge_lines.append(
-            f"{det.get('id', '?'):<18}{det['class']:<19}{det['confidence']:>10.3f}  {det.get('merge_count', 1)}"
+            f"{det.get('id', '?'):<18}{det['class']:<19}{det['confidence']:>10.3f}  "
+            f"{det.get('frame_idx', '?')}"
         )
     _save_text(d3 / "merge_summary.txt", "\n".join(merge_lines))
 
@@ -431,8 +516,12 @@ def run_debug_pipeline(
             )
         _save_text(d4 / "segmentation_stats.txt", "\n".join(seg_stats_lines))
 
-        # Overlay masks per frame
-        for kf, frame_dets in zip(keyframes, per_frame_detections):
+        # Overlay masks per frame (using representative detections)
+        dets_by_frame_seg: Dict[int, List[Dict[str, Any]]] = {}
+        for det in merged_detections:
+            dets_by_frame_seg.setdefault(det.get('frame_idx', 0), []).append(det)
+        for i, kf in enumerate(keyframes):
+            frame_dets = dets_by_frame_seg.get(i, [])
             if frame_dets and any(d.get("mask") is not None for d in frame_dets):
                 cmap = build_class_color_map(frame_dets)
                 vis = draw_masks_overlay(kf.image, frame_dets, cmap)
@@ -651,6 +740,7 @@ def run_debug_pipeline(
     for stage, t in stage_times.items():
         log(f"  {stage:<20} {t:>6.2f}s")
     log("")
+    log(f"Passes: {num_passes}")
     log(f"Room: {dims['width']:.2f} x {dims['length']:.2f} x {dims['height']:.2f} m")
     log(f"Objects: {after_count}")
     log(f"Output: {out.resolve()}")
@@ -679,17 +769,26 @@ def main():
         description="Run RoomSurveyor pipeline with stage-by-stage debug visualizations",
     )
     parser.add_argument("input", help="Video file (.mp4) or directory of images")
+    parser.add_argument("--input2", default=None,
+                        help="Second video for two-pass capture (e.g. tilted-down video)")
     parser.add_argument("-o", "--output", default="debug_output", help="Output directory (default: debug_output)")
     parser.add_argument("--mode", default="standard", choices=["fast", "standard", "high_accuracy"])
-    parser.add_argument("--max-frames", type=int, default=120, help="Max frames to extract (default: 120)")
+    parser.add_argument("--max-frames", type=int, default=120, help="Max frames to extract per video (default: 120)")
     parser.add_argument("--target-keyframes", type=int, default=12)
     parser.add_argument("--frame-interval", type=float, default=0.0,
                         help="Seconds between extracted frames (default: auto-compute to cover full video)")
     parser.add_argument("--ref", default=None, help="Reference measurement, e.g. 'length=3.8' or 'width=4.2,height=2.7'")
+    parser.add_argument("--lwh", nargs=3, type=float, metavar=("L", "W", "H"),
+                        help="Room dimensions in meters: length width height (shorthand for --ref)")
     parser.add_argument("--skip-segmentation", action="store_true", help="Skip SAM segmentation")
 
     args = parser.parse_args()
     references = parse_ref(args.ref) if args.ref else None
+    if args.lwh:
+        references = references or {}
+        references["length"] = args.lwh[0]
+        references["width"] = args.lwh[1]
+        references["height"] = args.lwh[2]
 
     run_debug_pipeline(
         input_path=args.input,
@@ -700,6 +799,7 @@ def main():
         frame_interval=args.frame_interval,
         references=references,
         skip_segmentation=args.skip_segmentation,
+        input2_path=args.input2,
     )
 
 

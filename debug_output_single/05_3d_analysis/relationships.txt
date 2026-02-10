@@ -1,0 +1,8 @@
+Spatial relationships: 7
+  det_0 adjacent_to det_2 (dist=1.3694783521609983)
+  det_4 adjacent_to det_2 (dist=1.5131975236068438)
+  det_5 adjacent_to det_2 (dist=0.4450380709887039)
+  det_6 adjacent_to det_2 (dist=1.307068219461954)
+  det_4 adjacent_to det_14 (dist=1.1770465223829303)
+  det_5 adjacent_to det_14 (dist=1.203300794501828)
+  det_20 adjacent_to det_14 (dist=1.6091891013622102)

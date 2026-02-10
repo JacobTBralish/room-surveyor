@@ -8,6 +8,13 @@ A Python microservice that analyzes conference room images/video to produce accu
 - **3D Spatial Analysis**: Room geometry, object detection, and spatial relationships
 - **Accurate Measurements**: ±12 inches accuracy for dimensions and major furniture (Standard mode)
 - **GPU Optimized**: Designed for RTX 4070 Mobile (8GB VRAM) but works with other CUDA GPUs
+- **Smart Deduplication**: Per-frame YOLO at full resolution for best recall,
+  with panorama-space dedup (ORB homographies) to eliminate duplicates when
+  a panoramic stitch is available. Falls back to 2D IoU + 3D proximity dedup
+  when stitching fails.
+- **Multi-Pass Video**: Two 360-rotation videos at different tilt angles
+  (level + ~30 down) for full vertical coverage. Each pass gets full keyframe
+  count for complete angular coverage.
 - **Three Processing Modes**:
   - **Fast**: ~15 seconds, ±24-36 inch accuracy
   - **Standard**: ~60 seconds, ±12-18 inch accuracy (recommended)

@@ -1,0 +1,22 @@
+det_id            class              confidence  track_id
+det_0             chair                   0.846  ?
+det_1             chair                   0.811  ?
+det_2             dining table            0.930  ?
+det_3             laptop                  0.623  ?
+det_4             chair                   0.930  ?
+det_5             chair                   0.544  ?
+det_6             chair                   0.592  ?
+det_7             tv                      0.666  ?
+det_8             tv                      0.685  ?
+det_9             laptop                  0.650  ?
+det_10            tv                      0.575  ?
+det_11            tv                      0.748  ?
+det_12            book                    0.575  ?
+det_13            tv                      0.515  ?
+det_14            dining table            0.565  ?
+det_15            bottle                  0.573  ?
+det_16            chair                   0.882  ?
+det_17            dining table            0.576  ?
+det_18            dining table            0.837  ?
+det_19            cell phone              0.617  ?
+det_20            chair                   0.911  ?

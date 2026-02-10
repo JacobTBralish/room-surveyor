@@ -51,7 +51,7 @@ def select_keyframes(
     Returns:
         Selected keyframes
     """
-    # Filter by minimum quality
+    # Filter by minimum quality (reject only truly unusable frames)
     valid_frames = [f for f in frames if f.quality_score >= min_quality]
 
     if not valid_frames:
@@ -61,64 +61,12 @@ def select_keyframes(
     if len(valid_frames) <= target_count:
         return valid_frames
 
-    # Sort by quality
-    sorted_frames = sorted(valid_frames, key=lambda f: f.quality_score, reverse=True)
-
-    # Always include highest quality frame
-    selected = [sorted_frames[0]]
-    remaining = sorted_frames[1:]
-
-    # Select remaining frames balancing quality and diversity
-    while len(selected) < target_count and remaining:
-        best_frame = None
-        best_score = -1
-
-        for candidate in remaining:
-            # Calculate diversity score (average difference from selected frames)
-            if len(selected) > 0:
-                diversity = np.mean([
-                    _frame_difference(candidate.image, sel.image)
-                    for sel in selected
-                ])
-            else:
-                diversity = 1.0
-
-            # Combined score
-            quality_norm = candidate.quality_score / 100.0
-            combined_score = (
-                (1 - diversity_weight) * quality_norm +
-                diversity_weight * diversity
-            )
-
-            if combined_score > best_score:
-                best_score = combined_score
-                best_frame = candidate
-
-        if best_frame:
-            selected.append(best_frame)
-            remaining.remove(best_frame)
+    # Uniform temporal spacing for full angular coverage.
+    # For rotate-in-place videos, evenly-spaced frame indices guarantee
+    # uniform angular coverage rather than clustering in high-texture regions.
+    step = len(valid_frames) / target_count
+    selected = [valid_frames[int(i * step)] for i in range(target_count)]
 
     return selected
 
 
-def _frame_difference(img1: np.ndarray, img2: np.ndarray) -> float:
-    """
-    Calculate difference between two frames
-
-    Args:
-        img1: First image
-        img2: Second image
-
-    Returns:
-        Normalized difference score (0-1)
-    """
-    # Resize to same size if different
-    if img1.shape != img2.shape:
-        import cv2
-        h, w = min(img1.shape[0], img2.shape[0]), min(img1.shape[1], img2.shape[1])
-        img1 = cv2.resize(img1, (w, h))
-        img2 = cv2.resize(img2, (w, h))
-
-    # Calculate normalized difference
-    diff = np.abs(img1.astype(float) - img2.astype(float))
-    return np.mean(diff) / 255.0

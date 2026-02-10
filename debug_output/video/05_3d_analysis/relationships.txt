@@ -1,3 +1,0 @@
-Spatial relationships: 2
-  det_0 adjacent_to det_4 (dist=1.2109143006604173)
-  det_1 adjacent_to det_4 (dist=1.65280647448552)
